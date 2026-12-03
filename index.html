@@ -95,6 +95,18 @@ input[type=file]{font:500 14px var(--f-body);max-width:100%}
 .lang button{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:5px 10px;border-radius:7px;cursor:pointer}
 .lang button svg{width:22px;height:auto;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
 .lang button[aria-pressed="true"]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+#chCanvas{transform:none}
+.tabs button.hot{color:var(--red)}
+.tabs button.hot[aria-selected="true"]{background:var(--red);color:#fff}
+.levels button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score .big{font-size:56px;min-height:56px}
+.strip span.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.strip span.miss{text-decoration:line-through;color:var(--muted)}
+.social{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.social a{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none;font-weight:600;font-size:14px;background:var(--bg)}
+.social a:hover{border-color:var(--navy)}
+.social svg{width:22px;height:22px;flex:none}
 .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .chart figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;background:var(--bg);cursor:pointer}
 .chart figure.hit{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
@@ -120,6 +132,7 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
       <button role="tab" id="tab-cam" aria-selected="true" data-i="tabCam">Nhận diện camera</button>
       <button role="tab" id="tab-play" aria-selected="false" data-i="tabPlay">Phát tín hiệu</button>
       <button role="tab" id="tab-video" aria-selected="false">Video</button>
+      <button role="tab" id="tab-chal" aria-selected="false" class="hot" data-i="tabChal">Thử thách</button>
     </div>
     </div>
   </header>
@@ -223,6 +236,42 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
     </div>
   </section>
 
+  <!-- CHALLENGE -->
+  <section id="view-chal" class="panel grid2" hidden>
+    <div style="min-width:0">
+      <div class="stage">
+        <canvas id="chCanvas" width="960" height="720"></canvas>
+        <div class="msg" id="chMsg"><p id="chMsgText" data-i="chIdle">Chọn cấp độ rồi bấm "Bắt đầu". Máy sẽ bật camera và đưa ra chữ để bạn làm ký hiệu.</p></div>
+      </div>
+    </div>
+    <div class="side">
+      <div>
+        <h2 style="margin:0 0 6px" data-i="chTitle">Thử thách semaphore</h2>
+        <p class="note" data-i="chIntro">Làm đúng ký hiệu của chữ được yêu cầu và giữ yên một chút để ghi điểm. Video phần chơi của bạn được ghi lại để tải về và khoe với mọi người.</p>
+      </div>
+      <div class="row levels" role="group">
+        <button class="btn" id="lvlEasy" aria-pressed="true" data-i="easy">Dễ</button>
+        <button class="btn" id="lvlHard" aria-pressed="false" data-i="hard">Khó</button>
+      </div>
+      <p class="note" id="lvlDesc"></p>
+      <div class="row">
+        <button class="btn primary" id="chStart" data-i="chStart">Bắt đầu</button>
+        <button class="btn" id="chStop" hidden data-i="chStop">Dừng</button>
+      </div>
+      <div class="score">
+        <div><p class="label" data-i="score">Điểm</p><div class="big" id="chScore">0</div></div>
+        <div><p class="label" data-i="timeLeft">Thời gian</p><div class="big" id="chTime">–</div></div>
+      </div>
+      <div class="strip" id="chStrip"></div>
+      <p class="status" id="chStatus"></p>
+      <div class="row" id="chShareRow" hidden>
+        <button class="btn primary" id="chDl" data-i="chDl">Tải video của bạn</button>
+        <button class="btn" id="chShare" hidden data-i="chShare">Chia sẻ</button>
+      </div>
+      <video id="chPreview" class="vid" style="aspect-ratio:4/3" controls playsinline hidden></video>
+    </div>
+  </section>
+
   <section class="panel">
     <h2 data-i="chartTitle">Bảng mã A–Z</h2>
     <p class="note" style="margin-bottom:12px" data-i="chartNote">Hình vẽ theo góc nhìn của người quan sát (người phát tín hiệu quay mặt về phía bạn). Bấm vào một chữ để xem hình động.</p>
@@ -240,6 +289,7 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
         <p data-i="about1">Semaphore là cách truyền chữ bằng hai lá cờ đỏ vàng: mỗi chữ cái ứng với một tư thế của hai cánh tay, mỗi tay chỉ một trong tám hướng cách nhau 45°. Người ta dùng nó trên tàu biển, trong hướng đạo sinh, và cả làm bài thể dục cho học sinh.</p>
         <p data-i="about2">Trạm Semaphore giúp bạn tập và kiểm tra ký hiệu: máy đọc tư thế của bạn qua camera, phát lại bất kỳ câu nào bằng hình động, xuất video và đọc lại nội dung từ video.</p>
         <p class="byline"><span data-i="by1" style="color:inherit">Tác giả:</span> <span>CHIM SẺ</span> <span data-i="by2" style="color:inherit">với sự trợ giúp của Claude Code</span></p>
+        <div class="social"><a href="https://www.facebook.com/nguyennguyetphuong/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 19.5v-6.6h2.2l.33-2.6H13.4V8.7c0-.75.2-1.26 1.28-1.26h1.37V5.12c-.24-.03-1.05-.1-2-.1-1.98 0-3.33 1.2-3.33 3.42v1.9H8.5v2.6h2.22v6.56z"/></svg>Facebook</a><a href="https://www.youtube.com/@NguyenNguyetPhuong" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg>YouTube</a></div>
       </div>
     </div>
   </section>
@@ -251,7 +301,16 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
 // ---------- Language ----------
 const HOST='pages'; // build script sets 'pages' or 'embed'
 const I18N={
-vi:{intro:'Đứng trước camera, giơ hai tay theo ký hiệu cờ semaphore để máy đọc thành chữ. Hoặc gõ một câu và xem hình người phát tín hiệu từng chữ.',
+vi:{tabChal:'Thử thách',chIdle:'Chọn cấp độ rồi bấm "Bắt đầu". Máy sẽ bật camera và đưa ra chữ để bạn làm ký hiệu.',chTitle:'Thử thách semaphore',
+chIntro:'Làm đúng ký hiệu của chữ được yêu cầu và giữ yên một chút để ghi điểm. Video phần chơi của bạn được ghi lại để tải về và khoe với mọi người.',
+easy:'Dễ',hard:'Khó',descEasy:'5 chữ cái ngẫu nhiên, có hình mẫu để làm theo, 20 giây mỗi chữ. Mỗi chữ đúng 10 điểm cộng thưởng thời gian.',
+descHard:'Một từ, không có hình mẫu, 60 giây cho cả từ. Mỗi chữ đúng 20 điểm, xong sớm được cộng số giây còn lại.',
+chStart:'Bắt đầu',chStop:'Dừng',score:'Điểm',timeLeft:'Thời gian',chDl:'Tải video của bạn',chShare:'Chia sẻ',
+chDo:'Làm chữ',chWord:'Từ',chReady:'Chuẩn bị',chGood:'ĐÚNG!',chTimeout:'Hết giờ',chMirror:'Làm giống hình mẫu',
+chWin:(sc,g)=>`Chúc mừng! Bạn được ${sc} điểm. ${g}`,chEndTime:(sc,g)=>`Hết giờ! Bạn được ${sc} điểm. ${g}`,chStopped:'Đã dừng thử thách.',
+g3:'Xuất sắc, bạn là cao thủ semaphore!',g2:'Rất tốt!',g1:'Khá lắm, thử lại để lên điểm nhé!',g0:'Cố lên, luyện thêm ở tab Phát tín hiệu nhé!',
+chCongrats:'CHÚC MỪNG!',chPoints:'điểm',chVideoReady:'Video phần chơi của bạn đã sẵn sàng.',
+shareText:'Mình vừa chơi thử thách cờ semaphore! Thử sức tại đây:',intro:'Đứng trước camera, giơ hai tay theo ký hiệu cờ semaphore để máy đọc thành chữ. Hoặc gõ một câu và xem hình người phát tín hiệu từng chữ.',
 tabCam:'Nhận diện camera',tabPlay:'Phát tín hiệu',lang:'Ngôn ngữ',startCam:'Bật camera',stopCam:'Tắt camera',
 camHint:'Đứng cách camera 2–3 m để thấy rõ vai và hai bàn tay. Ảnh chỉ xử lý trên máy bạn.',
 seeing:'Ký hiệu đang thấy',received:'Văn bản đã nhận',bs:'Xoá ký tự',spc:'Thêm dấu cách',clr:'Xoá hết',hold1:'Giữ tư thế',hold2:'giây để ghi nhận',
@@ -279,7 +338,16 @@ anaModelFail_pages:'Không tải được mô hình nhận diện người. Ki�
 anaModelFail_embed:'Ở đây chỉ đọc được video do trang này tạo; với video người thật hãy mở https://tonyphuongnn.github.io/semaphore/.',
 anaApp:'Video do Trạm Semaphore tạo: đang đọc từng khung hình…',anaPose:'Đang nhận diện tư thế từng khung hình…',noSigns:'(không đọc được ký hiệu nào)',
 anaDone:n=>`Đã phân tích ${n} khung hình.`,copied:'Đã sao chép.',selected:'Đã chọn sẵn chữ, nhấn Ctrl+C để sao chép.'},
-en:{intro:'Stand in front of the camera and raise both arms in flag semaphore positions to have them read as letters. Or type a sentence and watch a signaller send it letter by letter.',
+en:{tabChal:'Challenge',chIdle:'Pick a level and press "Start". The camera turns on and you get letters to signal.',chTitle:'Semaphore challenge',
+chIntro:'Make the sign for each requested letter and hold it briefly to score. Your play is recorded so you can download it and show your friends.',
+easy:'Easy',hard:'Hard',descEasy:'5 random letters with a model to copy, 20 seconds per letter. Each correct letter scores 10 plus a time bonus.',
+descHard:'One word, no model, 60 seconds for the whole word. Each correct letter scores 20, and finishing early adds the seconds left.',
+chStart:'Start',chStop:'Stop',score:'Score',timeLeft:'Time',chDl:'Download your video',chShare:'Share',
+chDo:'Signal',chWord:'Word',chReady:'Get ready',chGood:'CORRECT!',chTimeout:'Time up',chMirror:'Copy the model',
+chWin:(sc,g)=>`Congratulations! You scored ${sc} points. ${g}`,chEndTime:(sc,g)=>`Time's up! You scored ${sc} points. ${g}`,chStopped:'Challenge stopped.',
+g3:'Outstanding, you are a semaphore master!',g2:'Great job!',g1:'Nice, play again to raise your score!',g0:'Keep going, practise in the Send signal tab!',
+chCongrats:'CONGRATULATIONS!',chPoints:'points',chVideoReady:'Your challenge video is ready.',
+shareText:'I just played the flag semaphore challenge! Try it here:',intro:'Stand in front of the camera and raise both arms in flag semaphore positions to have them read as letters. Or type a sentence and watch a signaller send it letter by letter.',
 tabCam:'Camera reader',tabPlay:'Send signal',lang:'Language',startCam:'Turn on camera',stopCam:'Turn off camera',
 camHint:'Stand 2–3 m from the camera so your shoulders and both hands are visible. Video is processed only on your device.',
 seeing:'Current sign',received:'Received text',bs:'Delete letter',spc:'Add space',clr:'Clear all',hold1:'Hold the pose for',hold2:'seconds to register',
@@ -308,12 +376,14 @@ anaModelFail_embed:'Only videos made by this page can be read here; for videos o
 anaApp:'Video made by Trạm Semaphore: reading each frame…',anaPose:'Detecting the pose in each frame…',noSigns:'(no signs recognised)',
 anaDone:n=>`Analysed ${n} frames.`,copied:'Copied.',selected:'Text selected, press Ctrl+C to copy.'}};
 let LANG='vi';try{const v=localStorage.getItem('sem-lang');if(v==='en'||v==='vi')LANG=v;}catch{}
+const SITE='https://tonyphuongnn.github.io/semaphore/';
 const T=(k,...a)=>{const d=I18N[LANG],v=d[k]!==undefined?d[k]:d[k+'_'+HOST];return typeof v==='function'?v(...a):v;};
 function applyLang(){
   document.documentElement.lang=LANG;
   document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=T(el.dataset.i);});
   document.getElementById('lang-vi').setAttribute('aria-pressed',LANG==='vi');document.getElementById('lang-en').setAttribute('aria-pressed',LANG==='en');
   document.getElementById('authorPhoto').alt=T('photoAlt');
+  if(typeof chSetLevel!=='undefined')chSetLevel(chLevel);
   if(typeof spd!=='undefined'){spd.oninput();vspd.oninput();holdMs.oninput();if(!anim)play.textContent=T('play');else play.textContent=T('replay');}
 }
 function setLang(l){LANG=l;try{localStorage.setItem('sem-lang',l);}catch{}applyLang();}
@@ -386,10 +456,11 @@ function stateAt(tl,t,noMotion){
 }
 
 // ---------- Tabs ----------
-const tabs={cam:'tab-cam',play:'tab-play',video:'tab-video'};
+const tabs={cam:'tab-cam',play:'tab-play',video:'tab-video',chal:'tab-chal'};
 function show(which){
   for(const k in tabs){document.getElementById(tabs[k]).setAttribute('aria-selected',k===which);document.getElementById('view-'+k).hidden=k!==which;}
   if(which==='play')drawCurrent();
+  if(which==='chal'&&typeof chDraw!=='undefined')chDraw(null);
 }
 for(const k in tabs)document.getElementById(tabs[k]).onclick=()=>show(k);
 
@@ -476,23 +547,32 @@ function setHit(letter){for(const k in chartCells)chartCells[k].f.classList.togg
 
 const stopCamBtn=document.getElementById('stopCam');
 function stopCamera(){
+  if(typeof chFinish!=='undefined'&&ch&&!ch.ended)chFinish('stopped');
   running=false;const st=video.srcObject;if(st)st.getTracks().forEach(t=>t.stop());video.srcObject=null;
   octx.clearRect(0,0,ov.width,ov.height);stopCamBtn.hidden=true;camMsg.hidden=false;startBtn.disabled=false;
   camStatus.textContent=T('camStopped');curEl.textContent='–';holdBar.style.width='0%';
   armsEl.textContent='–';setHit(null);cand=null;committed=null;lastVideoTime=-1;
 }
 stopCamBtn.onclick=stopCamera;
-startBtn.onclick=async()=>{
-  startBtn.disabled=true;camStatus.textContent=T('camAsk');
-  let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:720},facingMode:'user'},audio:false});}
-  catch(e){startBtn.disabled=false;camStatus.textContent=T('noCam');return;}
-  video.srcObject=stream;await video.play();
-  camStatus.textContent=T('modelLoad');
-  try{camLm=await newLandmarker();}
-  catch(e){camStatus.textContent=T('modelFail');startBtn.disabled=false;return;}
-  camMsg.hidden=true;running=true;stopCamBtn.hidden=false;requestAnimationFrame(loop);
-};
+let camStarting=null;
+// Starts the shared camera + pose model once; `say` shows progress where the user is looking.
+function ensureCamera(say){
+  if(running)return Promise.resolve(true);
+  if(camStarting)return camStarting;
+  camStarting=(async()=>{
+    startBtn.disabled=true;say(T('camAsk'));
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:720},facingMode:'user'},audio:false});}
+    catch(e){startBtn.disabled=false;say(T('noCam'),true);return false;}
+    video.srcObject=stream;await video.play();
+    say(T('modelLoad'));
+    try{if(!camLm)camLm=await newLandmarker();}
+    catch(e){stream.getTracks().forEach(t=>t.stop());video.srcObject=null;say(T('modelFail'),true);startBtn.disabled=false;return false;}
+    camMsg.hidden=true;running=true;stopCamBtn.hidden=false;requestAnimationFrame(loop);return true;
+  })();
+  return camStarting.finally(()=>{camStarting=null;});
+}
+startBtn.onclick=()=>ensureCamera(m=>camStatus.textContent=m);
 function drawArms(ctx,pts,W){
   const{rs,rw,ls,lw}=pts;ctx.lineCap='round';
   for(const[s,w,col]of[[rs,rw,'#f2c230'],[ls,lw,'#d6332a']]){
@@ -512,7 +592,9 @@ function loop(){
     if(lm){const r=readPose(lm,W,H);drawArms(octx,r.pts,W);letter=r.letter;
       armsEl.textContent=r.letter===null?T('noArms'):T('armR')+': '+T('dirs')[r.dR]+' · '+T('armL')+': '+T('dirs')[r.dL];}
     else armsEl.textContent=T('noPerson');
-    handleLetter(letter,now);
+    const pr=lm?readPose(lm,W,H):null;
+    if(ch&&!ch.ended)chFrame(letter,now);else handleLetter(letter,now);
+    if(!document.getElementById('view-chal').hidden||(ch&&ch.rec))chDraw(pr&&pr.pts,W,H,now);
   }
   requestAnimationFrame(loop);
 }
@@ -532,6 +614,169 @@ function handleLetter(letter,now){
   }
   if(letter!==committed&&held>=need){committed=letter;text+=letter;renderOut();}
 }
+
+
+// ---------- Challenge ----------
+const chCanvas=document.getElementById('chCanvas'),cx=chCanvas.getContext('2d'),CW=960,CH=720;
+const chMsg=document.getElementById('chMsg'),chMsgText=document.getElementById('chMsgText');
+const chStartBtn=document.getElementById('chStart'),chStopBtn=document.getElementById('chStop');
+const chScoreEl=document.getElementById('chScore'),chTimeEl=document.getElementById('chTime'),chStripEl=document.getElementById('chStrip');
+const chStatus=document.getElementById('chStatus'),chShareRow=document.getElementById('chShareRow'),chPreview=document.getElementById('chPreview');
+const chDlBtn=document.getElementById('chDl'),chShareBtn=document.getElementById('chShare');
+const WORDS=['SOS','CODE','FLAG','HELLO','SCOUT','SIGNAL','VIET','BIEN','SONG','TRANG','QUIZ','JAZZ'];
+let chLevel='easy',ch=null,chVideo=null;
+const hintCan=document.createElement('canvas');hintCan.width=hintCan.height=240;
+function chSetLevel(l){
+  chLevel=l;
+  document.getElementById('lvlEasy').setAttribute('aria-pressed',l==='easy');document.getElementById('lvlHard').setAttribute('aria-pressed',l==='hard');
+  document.getElementById('lvlDesc').textContent=T(l==='easy'?'descEasy':'descHard');
+}
+document.getElementById('lvlEasy').onclick=()=>{if(!ch||ch.ended)chSetLevel('easy');};
+document.getElementById('lvlHard').onclick=()=>{if(!ch||ch.ended)chSetLevel('hard');};
+function chRenderStrip(){
+  chStripEl.textContent='';if(!ch)return;
+  ch.targets.forEach((c,i)=>{const sp=document.createElement('span');sp.textContent=c;
+    if(ch.res[i]==='ok')sp.classList.add('ok');else if(ch.res[i]==='miss')sp.classList.add('miss');else if(i===ch.i&&!ch.ended)sp.classList.add('on');
+    chStripEl.append(sp);});
+}
+function pickTargets(level){
+  if(level==='hard')return[...WORDS[Math.floor(Math.random()*WORDS.length)]];
+  const pool=Object.keys(CODE);const out=[];
+  while(out.length<5){const c=pool[Math.floor(Math.random()*pool.length)];if(out[out.length-1]!==c&&!out.includes(c))out.push(c);}
+  return out;
+}
+chStartBtn.onclick=async()=>{
+  chShareRow.hidden=true;chPreview.hidden=true;setStatus(chStatus,'');
+  chMsg.hidden=false;chStartBtn.disabled=true;
+  const ok=await ensureCamera((m,err)=>{chMsgText.textContent=m;});
+  chStartBtn.disabled=false;
+  if(!ok)return;
+  chMsg.hidden=true;
+  const now=performance.now(),targets=pickTargets(chLevel);
+  ch={level:chLevel,targets,res:targets.map(()=>null),i:0,score:0,start:now+3000,letterStart:now+3000,
+      hold:chLevel==='easy'?600:500,cand:null,candSince:0,needChange:false,flash:null,ended:false,rec:null,chunks:[]};
+  chScoreEl.textContent='0';chRenderStrip();chStopBtn.hidden=false;chStartBtn.hidden=true;
+  const mime=pickMime();
+  if(mime){try{const st=chCanvas.captureStream(30);ch.mime=mime;ch.stream=st;ch.rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:3_000_000});
+    ch.rec.ondataavailable=e=>{if(e.data.size)ch.chunks.push(e.data);};ch.rec.start(250);}catch{ch.rec=null;}}
+};
+chStopBtn.onclick=()=>chFinish('stopped');
+function timeLeft(now){
+  if(!ch)return 0;
+  if(ch.level==='easy')return Math.max(0,20000-(now-ch.letterStart));
+  return Math.max(0,60000-(now-ch.start));
+}
+function chFrame(letter,now){
+  if(now<ch.start){chTimeEl.textContent=Math.ceil((ch.start-now)/1000);return;}
+  const left=timeLeft(now);chTimeEl.textContent=Math.ceil(left/1000);
+  const target=ch.targets[ch.i];
+  if(letter!==ch.cand){ch.cand=letter;ch.candSince=now;}
+  if(ch.needChange&&letter!==target)ch.needChange=false;
+  if(!ch.needChange&&letter===target&&now-ch.candSince>=ch.hold){
+    const pts=ch.level==='easy'?10+Math.ceil(left/2000):20;
+    ch.score+=pts;ch.res[ch.i]='ok';ch.flash={text:T('chGood')+' +'+pts,until:now+900,good:true};
+    ch.i++;ch.needChange=true;ch.letterStart=now;chScoreEl.textContent=ch.score;chRenderStrip();
+    if(ch.i>=ch.targets.length){if(ch.level==='hard')ch.score+=Math.ceil(left/1000);chScoreEl.textContent=ch.score;chFinish('win');}
+    return;
+  }
+  if(left<=0){
+    if(ch.level==='easy'){ch.res[ch.i]='miss';ch.flash={text:T('chTimeout'),until:now+900};ch.i++;ch.letterStart=now;chRenderStrip();
+      if(ch.i>=ch.targets.length)chFinish('win');}
+    else{for(let k=ch.i;k<ch.targets.length;k++)ch.res[k]='miss';chRenderStrip();chFinish('time');}
+  }
+}
+function grade(){
+  const max=ch.level==='easy'?ch.targets.length*20:ch.targets.length*20+40;const r=ch.score/max;
+  return T(r>=.75?'g3':r>=.5?'g2':r>=.25?'g1':'g0');
+}
+function chFinish(kind){
+  if(!ch||ch.ended)return;
+  ch.ended=true;ch.kind=kind;ch.endAt=performance.now();chStopBtn.hidden=true;chStartBtn.hidden=false;chTimeEl.textContent='–';chRenderStrip();
+  const msg=kind==='stopped'?T('chStopped'):T(kind==='win'?'chWin':'chEndTime',ch.score,grade());
+  setStatus(chStatus,msg);
+  const c=ch;
+  // keep recording ~2.5 s so the video ends on the score card
+  setTimeout(()=>{
+    if(!c.rec){c.rec=null;return;}
+    c.rec.onstop=()=>{
+      c.stream.getTracks().forEach(t=>t.stop());
+      const type=c.mime.split(';')[0];chVideo={blob:new Blob(c.chunks,{type}),ext:type==='video/mp4'?'mp4':'webm',score:c.score};c.rec=null;
+      if(c.kind==='stopped')return;
+      chPreview.src=URL.createObjectURL(chVideo.blob);chPreview.hidden=false;chShareRow.hidden=false;
+      const f=new File([chVideo.blob],'semaphore-challenge.'+chVideo.ext,{type});
+      chShareBtn.hidden=!(navigator.canShare&&navigator.canShare({files:[f]}));
+      setStatus(chStatus,msg+' '+T('chVideoReady'));
+    };
+    c.rec.stop();
+  },kind==='stopped'?0:2500);
+}
+chDlBtn.onclick=()=>{if(chVideo)saveBlob(chVideo.blob,'semaphore-challenge-'+chVideo.score+'.'+chVideo.ext,chStatus);};
+chShareBtn.onclick=async()=>{
+  if(!chVideo)return;
+  const f=new File([chVideo.blob],'semaphore-challenge.'+chVideo.ext,{type:chVideo.blob.type});
+  try{await navigator.share({files:[f],title:'Trạm Semaphore',text:T('shareText')+' '+SITE});}catch{}
+};
+function rrect(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);}
+// Draws the mirrored camera view plus the game overlay; this canvas is what gets recorded.
+function chDraw(pts,W,H,now=performance.now()){
+  cx.fillStyle='#0b1118';cx.fillRect(0,0,CW,CH);
+  if(running&&video.readyState>=2){
+    W=W||video.videoWidth;H=H||video.videoHeight;
+    const k=Math.max(CW/W,CH/H),dx=(CW-W*k)/2,dy=(CH-H*k)/2;
+    cx.save();cx.translate(CW,0);cx.scale(-1,1);cx.drawImage(video,dx,dy,W*k,H*k);
+    if(pts){const m=p=>[p[0]*k+dx,p[1]*k+dy,p[2]];drawArms(cx,{rs:m(pts.rs),rw:m(pts.rw),ls:m(pts.ls),lw:m(pts.lw)},CW);}
+    cx.restore();
+  }
+  // brand band
+  cx.fillStyle='rgba(11,17,24,.72)';cx.fillRect(0,CH-56,CW,56);
+  cx.fillStyle='#d6332a';cx.beginPath();cx.moveTo(24,CH-42);cx.lineTo(52,CH-42);cx.lineTo(24,CH-14);cx.fill();
+  cx.fillStyle='#f2c230';cx.beginPath();cx.moveTo(52,CH-42);cx.lineTo(52,CH-14);cx.lineTo(24,CH-14);cx.fill();
+  cx.fillStyle='#fff';cx.font='700 28px "Barlow Condensed",sans-serif';cx.textBaseline='middle';cx.fillText('TRẠM SEMAPHORE',66,CH-28);
+  cx.font='500 18px "JetBrains Mono",monospace';cx.textAlign='right';cx.fillText(SITE.replace('https://',''),CW-20,CH-28);cx.textAlign='left';
+  if(!ch)return;
+  const target=ch.targets[ch.i];
+  // top band: level, word progress, score
+  cx.fillStyle='rgba(11,17,24,.72)';cx.fillRect(0,0,CW,64);
+  cx.fillStyle='#fff';cx.font='600 22px Inter,sans-serif';cx.textBaseline='middle';
+  cx.fillText((ch.level==='easy'?T('easy'):T('hard')).toUpperCase(),20,32);
+  cx.font='700 30px "JetBrains Mono",monospace';
+  const tw=ch.targets.length*30,x0=(CW-tw)/2;
+  ch.targets.forEach((c,i)=>{cx.fillStyle=ch.res[i]==='ok'?'#4cc28f':ch.res[i]==='miss'?'#7a8696':i===ch.i&&!ch.ended?'#f2c230':'#fff';cx.fillText(c,x0+i*30,33);});
+  cx.textAlign='right';cx.fillStyle='#fff';cx.font='700 34px "Barlow Condensed",sans-serif';cx.fillText(ch.score+' '+T('chPoints'),CW-20,33);cx.textAlign='left';
+  if(ch.ended){
+    cx.fillStyle='rgba(11,17,24,.6)';cx.fillRect(0,64,CW,CH-120);
+    cx.textAlign='center';cx.fillStyle='#f2c230';cx.font='700 84px "Barlow Condensed",sans-serif';
+    cx.fillText(ch.kind==='stopped'?'–':T('chCongrats'),CW/2,CH/2-60);
+    cx.fillStyle='#fff';cx.font='700 120px "Barlow Condensed",sans-serif';cx.fillText(ch.score+' '+T('chPoints'),CW/2,CH/2+60);
+    cx.textAlign='left';return;
+  }
+  if(now<ch.start){
+    cx.textAlign='center';cx.fillStyle='#fff';cx.font='700 200px "Barlow Condensed",sans-serif';cx.fillText(Math.ceil((ch.start-now)/1000),CW/2,CH/2);
+    cx.font='600 34px Inter,sans-serif';cx.fillText(T('chReady'),CW/2,CH/2+130);cx.textAlign='left';return;
+  }
+  // target card
+  cx.fillStyle='rgba(255,255,255,.92)';rrect(20,84,ch.level==='easy'?250:190,ch.level==='easy'?340:170,14);cx.fill();
+  cx.fillStyle='#14202e';cx.font='600 20px Inter,sans-serif';cx.textBaseline='alphabetic';cx.fillText(T('chDo'),36,116);
+  cx.font='700 110px "Barlow Condensed",sans-serif';cx.fillStyle='#d6332a';cx.fillText(target,36,222);
+  if(ch.level==='easy'){
+    const[a,b]=poseAngles(CODE[target]);const hx=hintCan.getContext('2d');
+    hx.save();hx.translate(240,0);hx.scale(-1,1);drawFigure(hx,240,240,a,b,{bg:'#ffffff',fg:'#14202e',red:'#d6332a',yellow:'#f2c230'});hx.restore();
+    cx.drawImage(hintCan,25,224,240,190);
+    cx.fillStyle='#5b6878';cx.font='500 15px Inter,sans-serif';cx.fillText(T('chMirror'),36,414);
+  }
+  // timer + hold bars
+  const left=timeLeft(now),tot=ch.level==='easy'?20000:60000;
+  cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(0,64,CW,8);cx.fillStyle=left<5000?'#ef5a50':'#4cc28f';cx.fillRect(0,64,CW*left/tot,8);
+  if(ch.cand===target&&!ch.needChange){const h=Math.min(1,(now-ch.candSince)/ch.hold);cx.fillStyle='#f2c230';cx.fillRect(CW/2-150,CH-80,300*h,12);}
+  if(ch.flash&&now<ch.flash.until){
+    cx.textAlign='center';cx.textBaseline='middle';cx.font='700 110px "Barlow Condensed",sans-serif';
+    cx.lineWidth=10;cx.strokeStyle='rgba(0,0,0,.5)';cx.strokeText(ch.flash.text,CW/2+100,CH/2);
+    cx.fillStyle=ch.flash.good?'#4cc28f':'#ef5a50';cx.fillText(ch.flash.text,CW/2+100,CH/2);cx.textAlign='left';
+  }
+  cx.textBaseline='alphabetic';
+}
+// keep drawing the score card after the game while recording finishes
+(function idle(){if(ch&&ch.rec&&(!running||ch.ended))chDraw(null);requestAnimationFrame(idle);})();
 
 // ---------- Video export ----------
 // Fixed palette so exported videos look the same in any theme and can be read back by colour.
@@ -594,6 +839,15 @@ recBtn.onclick=async()=>{
   }catch(e){setStatus(recStatus,e.message||String(e),true);}
   recBtn.disabled=false;
 };
+async function saveBlob(blob,name,statusEl){
+  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;}catch{}
+  if(dl){
+    try{await dl.save({filename:name,data:blob});setStatus(statusEl,T('saved',name));}
+    catch(e){setStatus(statusEl,e&&e.code==='declined'?T('declined'):T('saveFail',e&&e.code||e),e&&e.code!=='declined');}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+}
 dlBtn.onclick=async()=>{
   if(!lastVideo)return;
   const name='semaphore-'+lastVideo.seq.replace(/ /g,'_').slice(0,40)+'.'+lastVideo.ext;
@@ -713,7 +967,7 @@ copyAna.onclick=async()=>{const t=anaOut.textContent;try{await navigator.clipboa
  im.onclick=open;im.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
  lb.onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)close();});}
 // ---------- Init ----------
-function redrawAll(){drawChart();drawCurrent();}
+function redrawAll(){drawChart();drawCurrent();chDraw(null);}
 applyLang();buildStrip(clean(msgIn.value),-1);renderOut();redrawAll();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
 new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
