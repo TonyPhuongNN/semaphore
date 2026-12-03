@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Nhận diện ký hiệu cờ semaphore qua camera, phát tín hiệu bằng hình động và xuất video.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Semaphore">
+<meta name="theme-color" content="#1c3b63">
+<title>Trạm Semaphore</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: một cột trạm tín hiệu — thanh tab, hai bàn làm việc (camera / phát tín hiệu), bảng mã A–Z bên dưới */
+:root{
+  --bg:#f3f5f8; --panel:#ffffff; --fg:#14202e; --muted:#5b6878; --line:#d8dee6;
+  --navy:#1c3b63; --red:#d6332a; --yellow:#f2c230; --ok:#1f8a5b;
+  --figure:#14202e;
+  --f-display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --f-body:"Inter",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e141c; --panel:#16202c; --fg:#e7edf4; --muted:#9aa7b6; --line:#2a3646;
+  --navy:#8fb4e6; --red:#ef5a50; --yellow:#f5cc4a; --ok:#4cc28f; --figure:#e7edf4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e141c; --panel:#16202c; --fg:#e7edf4; --muted:#9aa7b6; --line:#2a3646;
+  --navy:#8fb4e6; --red:#ef5a50; --yellow:#f5cc4a; --ok:#4cc28f; --figure:#e7edf4; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(34px,6vw,52px);line-height:1;margin:0;letter-spacing:.01em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.flag{width:.8em;height:.8em;background:linear-gradient(135deg,var(--red) 50%,var(--yellow) 50%);display:inline-block;flex:none}
+header p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{font:600 14px var(--f-body);border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--navy);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.label{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 6px}
+.stage{position:relative;width:100%;max-width:100%;aspect-ratio:4/3;background:#0b1118;border-radius:10px;overflow:hidden}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.stage .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;color:#e7edf4}
+.stage .msg p{margin:0;max-width:44ch;color:#b9c4d0;font-size:14px}
+.btn{font:600 14px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:9px 14px;border-radius:8px;cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font-family:var(--f-display);font-weight:700;font-size:96px;line-height:1;min-height:96px;color:var(--navy)}
+.hold{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.hold i{display:block;height:100%;width:0;background:var(--ok)}
+.out{font-family:var(--f-mono);font-size:20px;min-height:3.2em;padding:10px 12px;border:1px solid var(--line);border-radius:8px;word-break:break-all;background:var(--bg)}
+.out .caret{display:inline-block;width:2px;height:1em;background:var(--red);vertical-align:-2px;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.arms{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+input[type=range]{width:100%;accent-color:var(--red)}
+textarea{width:100%;font:500 18px var(--f-mono);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);resize:vertical;text-transform:uppercase}
+#figure{width:100%;max-width:100%;aspect-ratio:1/1;background:var(--bg);border-radius:10px;display:block}
+.strip{display:flex;flex-wrap:wrap;gap:4px;font-family:var(--f-mono);font-size:18px}
+.strip span{min-width:1.6em;text-align:center;padding:3px 0;border-radius:5px;border:1px solid var(--line)}
+.strip span.sp{border-style:dashed;color:var(--muted)}
+.strip span.on{background:var(--red);border-color:var(--red);color:#fff}
+.strip span.done{color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.vid{width:100%;max-width:100%;border-radius:10px;background:#0b1118;display:block;aspect-ratio:1/1;object-fit:contain}
+.card{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card h3{font:700 22px var(--f-display);text-transform:uppercase;margin:0;letter-spacing:.02em}
+.status{font-size:14px;color:var(--muted);margin:0;min-height:1.5em}
+.status.err{color:var(--red)}
+input[type=file]{font:500 14px var(--f-body);max-width:100%}
+.chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.chart figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;background:var(--bg);cursor:pointer}
+.chart figure.hit{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.chart canvas{width:100%;aspect-ratio:1/1;display:block}
+.chart figcaption{font:700 22px var(--f-display);line-height:1}
+h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){.out .caret{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="flag"></span>Trạm Semaphore</h1>
+      <p>Đứng trước camera, giơ hai tay theo ký hiệu cờ semaphore để máy đọc thành chữ. Hoặc gõ một câu và xem hình người phát tín hiệu từng chữ.</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-cam" aria-selected="true">Nhận diện camera</button>
+      <button role="tab" id="tab-play" aria-selected="false">Phát tín hiệu</button>
+      <button role="tab" id="tab-video" aria-selected="false">Video</button>
+    </div>
+  </header>
+
+  <!-- CAMERA -->
+  <section id="view-cam" class="panel grid2">
+    <div style="min-width:0">
+      <div class="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="msg" id="camMsg">
+          <button class="btn primary" id="startCam">Bật camera</button>
+          <p id="camStatus">Đứng cách camera 2–3 m để thấy rõ vai và hai bàn tay. Ảnh chỉ xử lý trên máy bạn.</p>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div>
+        <p class="label">Ký hiệu đang thấy</p>
+        <div class="big" id="cur">–</div>
+        <div class="hold"><i id="holdBar"></i></div>
+        <p class="arms" id="arms">Tay trái: – · Tay phải: –</p>
+      </div>
+      <div>
+        <p class="label">Văn bản đã nhận</p>
+        <div class="out" id="out"><span class="caret"></span></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="bs">Xoá ký tự</button>
+        <button class="btn" id="spc">Thêm dấu cách</button>
+        <button class="btn" id="clr">Xoá hết</button>
+      </div>
+      <div>
+        <p class="label">Giữ tư thế <span id="holdVal">0,8</span> giây để ghi nhận</p>
+        <input type="range" id="holdMs" min="300" max="2000" step="100" value="800">
+      </div>
+      <p class="note">Hạ cả hai tay xuống (tư thế nghỉ) để ngắt giữa các chữ và để gõ hai chữ giống nhau liên tiếp. Nghỉ lâu sẽ thêm dấu cách.</p>
+    </div>
+  </section>
+
+  <!-- PLAYBACK -->
+  <section id="view-play" class="panel grid2" hidden>
+    <div style="min-width:0"><canvas id="figure" width="600" height="600"></canvas></div>
+    <div class="side">
+      <div>
+        <p class="label"><label for="msgIn">Nội dung cần truyền</label></p>
+        <textarea id="msgIn" rows="2">SOS CUU TOI</textarea>
+        <p class="note">Dấu tiếng Việt được bỏ tự động; chỉ phát chữ A–Z và dấu cách.</p>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="play">Phát</button>
+        <button class="btn" id="stop">Dừng lại</button>
+        <label class="row" style="gap:6px"><input type="checkbox" id="loop"> Lặp lại</label>
+      </div>
+      <div>
+        <p class="label">Tốc độ: <span id="spdVal">1,0</span> giây mỗi chữ</p>
+        <input type="range" id="spd" min="0.4" max="2.5" step="0.1" value="1">
+      </div>
+      <div>
+        <p class="label">Đang phát</p>
+        <div class="big" id="playCur" style="font-size:72px;min-height:72px">–</div>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section id="view-video" class="panel grid2" hidden>
+    <div class="card">
+      <h3>Tạo video từ dòng chữ</h3>
+      <div>
+        <p class="label"><label for="vidText">Dòng chữ</label></p>
+        <textarea id="vidText" rows="2">HELLO WORLD</textarea>
+      </div>
+      <div>
+        <p class="label">Tốc độ: <span id="vspdVal">1,0</span> giây mỗi chữ</p>
+        <input type="range" id="vspd" min="0.6" max="2.5" step="0.1" value="1">
+      </div>
+      <div class="row">
+        <button class="btn primary" id="rec">Tạo video</button>
+        <button class="btn" id="dl" disabled>Tải video xuống</button>
+        <button class="btn" id="selfCheck" disabled>Phân tích video này</button>
+      </div>
+      <div class="hold"><i id="recBar"></i></div>
+      <p class="status" id="recStatus">Video được ghi theo thời gian thực, nên hãy để trang mở cho đến khi xong.</p>
+      <video id="recPreview" class="vid" controls playsinline muted hidden></video>
+    </div>
+    <div class="card">
+      <h3>Phân tích video</h3>
+      <p class="note">Chọn video quay người làm ký hiệu semaphore, hoặc video do trang này tạo ra. Máy sẽ xem từng khung hình và đọc ra chữ.</p>
+      <input type="file" id="vidFile" accept="video/*">
+      <div class="hold"><i id="anaBar"></i></div>
+      <p class="status" id="anaStatus"></p>
+      <video id="anaVideo" class="vid" playsinline muted hidden></video>
+      <div>
+        <p class="label">Nội dung đọc được</p>
+        <div class="out" id="anaOut">–</div>
+      </div>
+      <div class="row"><button class="btn" id="copyAna" disabled>Sao chép</button></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Bảng mã A–Z</h2>
+    <p class="note" style="margin-bottom:12px">Hình vẽ theo góc nhìn của người quan sát (người phát tín hiệu quay mặt về phía bạn). Bấm vào một chữ để xem hình động.</p>
+    <div class="chart" id="chart"></div>
+  </section>
+</div>
+
+<script>
+// ---------- Semaphore model (observer's view) ----------
+// Direction indices: 0=S 1=SW 2=W 3=NW 4=N 5=NE 6=E 7=SE  (SW = observer's lower-left)
+const DIR_NAME=["xuống","chéo dưới-trái","ngang trái","chéo trên-trái","lên","chéo trên-phải","ngang phải","chéo dưới-phải"];
+const CODE={A:[0,1],B:[0,2],C:[0,3],D:[0,4],E:[0,5],F:[0,6],G:[0,7],
+  H:[1,2],I:[1,3],K:[1,4],L:[1,5],M:[1,6],N:[1,7],
+  O:[2,3],P:[2,4],Q:[2,5],R:[2,6],S:[2,7],
+  T:[3,4],U:[3,5],Y:[3,6],J:[4,6],V:[4,7],W:[5,6],X:[5,7],Z:[6,7]};
+const REST=[0,0];
+const LOOKUP={};for(const[k,[a,b]]of Object.entries(CODE))LOOKUP[Math.min(a,b)+"-"+Math.max(a,b)]=k;
+LOOKUP["0-0"]=" ";
+const pairToLetter=(a,b)=>{const k=Math.min(a,b)+"-"+Math.max(a,b);return k in LOOKUP?LOOKUP[k]:"?";};
+const dirAngle=i=>i*45; // 0 = down, increasing toward the observer's left
+const vec=deg=>{const r=deg*Math.PI/180;return[-Math.sin(r),Math.cos(r)]}; // screen space, y down
+function armsFor(pair){const[a,b]=pair,xa=vec(dirAngle(a))[0],xb=vec(dirAngle(b))[0];return xa<=xb?[a,b]:[b,a];}
+function poseAngles(pair){const[l,r]=armsFor(pair);return[dirAngle(l),dirAngle(r)];}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const clean=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'D').toUpperCase().replace(/[^A-Z ]+/g,'').replace(/\s+/g,' ').trim();
+
+// Geometry in a 600-unit square
+const G={sh:48,shY:250,arm:150,pole:60,fl:52};
+
+// ---------- Drawing a signaller ----------
+function drawFigure(ctx,W,H,angL,angR,o={}){
+  const s=W/600, fg=o.fg||css('--figure'), red=o.red||css('--red'), yel=o.yellow||css('--yellow');
+  if(o.bg){ctx.fillStyle=o.bg;ctx.fillRect(0,0,W,H);}else ctx.clearRect(0,0,W,H);
+  const cx=W/2, shY=G.shY*s, sh=G.sh*s, arm=G.arm*s, pole=G.pole*s, fl=G.fl*s;
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=fg;ctx.fillStyle=fg;
+  ctx.lineWidth=14*s;
+  ctx.beginPath();ctx.arc(cx,shY-62*s,34*s,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx-sh,shY);ctx.lineTo(cx+sh,shY);ctx.moveTo(cx,shY);ctx.lineTo(cx,shY+150*s);
+  ctx.moveTo(cx,shY+150*s);ctx.lineTo(cx-38*s,shY+290*s);ctx.moveTo(cx,shY+150*s);ctx.lineTo(cx+38*s,shY+290*s);ctx.stroke();
+  const armCols=[o.armL||fg,o.armR||fg];
+  [[-sh,angL],[sh,angR]].forEach(([ox,ang],n)=>{
+    const[vx,vy]=vec(ang),x0=cx+ox,y0=shY,hx=x0+vx*arm,hy=y0+vy*arm,px=hx+vx*pole,py=hy+vy*pole;
+    ctx.strokeStyle=armCols[n];ctx.lineWidth=14*s;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(hx,hy);ctx.stroke();
+    ctx.strokeStyle=fg;ctx.lineWidth=4*s;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(px,py);ctx.stroke();
+    const side=(ox<0?1:-1), nx=-vy*side, ny=vx*side;
+    const p1=[px,py],p2=[px-vx*fl,py-vy*fl],p3=[p2[0]+nx*fl,p2[1]+ny*fl],p4=[px+nx*fl,py+ny*fl];
+    ctx.fillStyle=red;ctx.beginPath();ctx.moveTo(...p1);ctx.lineTo(...p2);ctx.lineTo(...p3);ctx.closePath();ctx.fill();
+    ctx.fillStyle=yel;ctx.beginPath();ctx.moveTo(...p1);ctx.lineTo(...p4);ctx.lineTo(...p3);ctx.closePath();ctx.fill();
+  });
+}
+
+// ---------- Timeline (shared by on-screen player and video export) ----------
+// per = seconds per letter. Identical neighbours get a short rest; a space is a long rest.
+function buildTimeline(seq,per,lead=0){
+  const P=per*1000, steps=[];
+  if(lead)steps.push({pose:REST,dur:lead,idx:-1});
+  for(let i=0;i<seq.length;i++){
+    const ch=seq[i];
+    if(i>0&&ch===seq[i-1]&&ch!==' ')steps.push({pose:REST,dur:P*0.5,idx:-1});
+    steps.push(ch===' '?{pose:REST,dur:P*1.6,idx:i,ch}:{pose:CODE[ch],dur:P,idx:i,ch});
+  }
+  steps.push({pose:REST,dur:Math.max(600,P*0.8),idx:seq.length,end:true});
+  let t=0,prev=[0,0];
+  for(const st of steps){st.t0=t;st.from=prev;st.to=poseAngles(st.pose);st.move=Math.min(400,st.dur*0.4);t+=st.dur;prev=st.to;}
+  return{steps,total:t};
+}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stateAt(tl,t,noMotion){
+  let st=tl.steps[tl.steps.length-1];
+  for(const s of tl.steps){if(t<s.t0+s.dur){st=s;break;}}
+  const k=noMotion?1:ease(Math.min(1,Math.max(0,(t-st.t0)/st.move)));
+  const d=(a,b)=>((b-a)%360+540)%360-180;
+  return{st,L:st.from[0]+d(st.from[0],st.to[0])*k,R:st.from[1]+d(st.from[1],st.to[1])*k};
+}
+
+// ---------- Tabs ----------
+const tabs={cam:'tab-cam',play:'tab-play',video:'tab-video'};
+function show(which){
+  for(const k in tabs){document.getElementById(tabs[k]).setAttribute('aria-selected',k===which);document.getElementById('view-'+k).hidden=k!==which;}
+  if(which==='play')drawCurrent();
+}
+for(const k in tabs)document.getElementById(tabs[k]).onclick=()=>show(k);
+
+// ---------- Chart ----------
+const chart=document.getElementById('chart'),chartCells={};
+for(const k of Object.keys(CODE).sort()){
+  const f=document.createElement('figure'),c=document.createElement('canvas');c.width=200;c.height=200;
+  const cap=document.createElement('figcaption');cap.textContent=k;f.append(c,cap);chart.append(f);chartCells[k]={f,c};
+  f.onclick=()=>{msgIn.value=k;show('play');startPlay();};
+}
+function drawChart(){for(const k in chartCells){const[a,b]=poseAngles(CODE[k]);drawFigure(chartCells[k].c.getContext('2d'),200,200,a,b);}}
+
+// ---------- On-screen playback ----------
+const fig=document.getElementById('figure'),fctx=fig.getContext('2d');
+const msgIn=document.getElementById('msgIn'),strip=document.getElementById('strip'),playCur=document.getElementById('playCur');
+const spd=document.getElementById('spd'),spdVal=document.getElementById('spdVal'),play=document.getElementById('play');
+let curL=0,curR=0,anim=null,lastStrip='';
+function buildStrip(seq,idx){
+  const key=seq+'|'+idx;if(key===lastStrip)return;lastStrip=key;strip.textContent='';
+  [...seq].forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch===' '?'␣':ch;if(ch===' ')s.classList.add('sp');
+    if(i===idx)s.classList.add('on');else if(i<idx)s.classList.add('done');strip.append(s);});
+}
+function drawCurrent(){drawFigure(fctx,600,600,curL,curR);}
+function stopPlay(){if(anim){cancelAnimationFrame(anim.raf);anim=null;}play.textContent='Phát';}
+function startPlay(){
+  stopPlay();
+  const seq=clean(msgIn.value);if(!seq){buildStrip('',-1);playCur.textContent='–';return;}
+  const tl=buildTimeline(seq,parseFloat(spd.value));
+  tl.steps[0].from=[curL,curR];
+  anim={tl,seq,t0:performance.now(),raf:0};play.textContent='Phát lại';
+  const tick=now=>{
+    if(!anim)return;
+    let t=now-anim.t0;
+    if(t>=tl.total){
+      if(document.getElementById('loop').checked){anim.t0=now;t=0;}
+      else{const e=stateAt(tl,tl.total-1,true);curL=e.L;curR=e.R;drawCurrent();buildStrip(seq,seq.length);playCur.textContent='–';anim=null;play.textContent='Phát';return;}
+    }
+    const{st,L,R}=stateAt(tl,t,reduce);curL=L;curR=R;drawCurrent();
+    if(st.idx>=0&&!st.end){buildStrip(seq,st.idx);playCur.textContent=st.ch===' '?'␣':st.ch;}
+    anim.raf=requestAnimationFrame(tick);
+  };
+  anim.raf=requestAnimationFrame(tick);
+}
+play.onclick=startPlay;document.getElementById('stop').onclick=stopPlay;
+const fmt=v=>parseFloat(v).toFixed(1).replace('.',',');
+spd.oninput=()=>spdVal.textContent=fmt(spd.value);
+msgIn.oninput=()=>buildStrip(clean(msgIn.value),-1);
+
+// ---------- MediaPipe loader (only works when the file is opened directly in a browser) ----------
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+let visionP=null;
+async function newLandmarker(){
+  if(!visionP)visionP=(async()=>{const v=await import(MP+'/vision_bundle.mjs');return{v,files:await v.FilesetResolver.forVisionTasks(MP+'/wasm')};})();
+  const{v,files}=await visionP;
+  const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1});
+  try{return await v.PoseLandmarker.createFromOptions(files,opts('GPU'));}catch{return await v.PoseLandmarker.createFromOptions(files,opts('CPU'));}
+}
+function quantize(sx,sy,wx,wy){
+  const dx=wx-sx,dyUp=-(wy-sy);if(Math.hypot(dx,dyUp)<1e-6)return null;
+  let a=Math.atan2(-dx,-dyUp)*180/Math.PI;if(a<0)a+=360;return Math.round(a/45)%8;
+}
+// Returns {letter, dR, dL, pts} from pose landmarks
+function readPose(lm,W,H){
+  const P=i=>[lm[i].x*W,lm[i].y*H,lm[i].visibility??1];
+  const rs=P(12),rw=P(16),ls=P(11),lw=P(15);
+  const pts={rs,rw,ls,lw};
+  if(![rs,rw,ls,lw].every(p=>p[2]>0.4))return{letter:null,pts};
+  const dR=quantize(rs[0],rs[1],rw[0],rw[1]),dL=quantize(ls[0],ls[1],lw[0],lw[1]);
+  return{letter:pairToLetter(dR,dL),dR,dL,pts};
+}
+
+// ---------- Camera recognition ----------
+const video=document.getElementById('video'),ov=document.getElementById('overlay'),octx=ov.getContext('2d');
+const camMsg=document.getElementById('camMsg'),camStatus=document.getElementById('camStatus'),startBtn=document.getElementById('startCam');
+const curEl=document.getElementById('cur'),holdBar=document.getElementById('holdBar'),armsEl=document.getElementById('arms'),outEl=document.getElementById('out');
+const holdMs=document.getElementById('holdMs'),holdVal=document.getElementById('holdVal');
+holdMs.oninput=()=>holdVal.textContent=fmt(holdMs.value/1000);
+let text='',camLm=null,running=false,lastVideoTime=-1,cand=null,candSince=0,committed=null,restSince=0;
+function renderOut(){outEl.textContent=text;const c=document.createElement('span');c.className='caret';outEl.append(c);}
+document.getElementById('bs').onclick=()=>{text=text.slice(0,-1);renderOut();};
+document.getElementById('spc').onclick=()=>{text+=' ';renderOut();};
+document.getElementById('clr').onclick=()=>{text='';renderOut();};
+function setHit(letter){for(const k in chartCells)chartCells[k].f.classList.toggle('hit',k===letter);}
+const NO_CAM='Không mở được camera ở đây. Trình duyệt chưa cho trang dùng camera. Hãy bấm vào biểu tượng ổ khoá trên thanh địa chỉ, cho phép Camera rồi tải lại trang. Tab "Phát tín hiệu" và "Video" vẫn dùng được ngay tại đây.';
+
+startBtn.onclick=async()=>{
+  startBtn.disabled=true;camStatus.textContent='Đang xin quyền camera…';
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:720},facingMode:'user'},audio:false});}
+  catch(e){startBtn.disabled=false;camStatus.textContent=NO_CAM;return;}
+  video.srcObject=stream;await video.play();
+  camStatus.textContent='Đang tải mô hình nhận diện tư thế (khoảng 5 MB)…';
+  try{camLm=await newLandmarker();}
+  catch(e){camStatus.textContent='Không tải được mô hình nhận diện. Kiểm tra kết nối Internet rồi mở lại trang.';startBtn.disabled=false;return;}
+  camMsg.hidden=true;running=true;requestAnimationFrame(loop);
+};
+function drawArms(ctx,pts,W){
+  const{rs,rw,ls,lw}=pts;ctx.lineCap='round';
+  for(const[s,w,col]of[[rs,rw,'#f2c230'],[ls,lw,'#d6332a']]){
+    ctx.strokeStyle=col;ctx.lineWidth=Math.max(4,W/120);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(w[0],w[1]);ctx.stroke();
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(w[0],w[1],W/70,0,Math.PI*2);ctx.fill();
+  }
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=Math.max(3,W/200);ctx.beginPath();ctx.moveTo(rs[0],rs[1]);ctx.lineTo(ls[0],ls[1]);ctx.stroke();
+}
+function loop(){
+  if(!running)return;
+  const now=performance.now();
+  if(video.readyState>=2&&video.currentTime!==lastVideoTime){
+    lastVideoTime=video.currentTime;
+    const W=video.videoWidth,H=video.videoHeight;if(ov.width!==W){ov.width=W;ov.height=H;}
+    const res=camLm.detectForVideo(video,now);octx.clearRect(0,0,W,H);
+    const lm=res.landmarks&&res.landmarks[0];let letter=null;
+    if(lm){const r=readPose(lm,W,H);drawArms(octx,r.pts,W);letter=r.letter;
+      armsEl.textContent=r.letter===null?'Chưa thấy rõ vai và cổ tay':'Tay phải: '+DIR_NAME[r.dR]+' · Tay trái: '+DIR_NAME[r.dL];}
+    else armsEl.textContent='Không thấy người trong khung hình';
+    handleLetter(letter,now);
+  }
+  requestAnimationFrame(loop);
+}
+function handleLetter(letter,now){
+  if(letter!==cand){cand=letter;candSince=now;}
+  const held=now-candSince,need=+holdMs.value;
+  curEl.textContent=letter===null?'–':letter===' '?'Nghỉ':letter;
+  curEl.style.color=letter==='?'?'var(--muted)':'';
+  setHit(letter&&/[A-Z]/.test(letter)?letter:null);
+  const valid=letter&&letter!=='?';
+  holdBar.style.width=valid&&letter!==committed?Math.min(100,held/need*100)+'%':'0%';
+  if(!valid)return;
+  if(letter===' '){
+    if(committed!==' '&&held>=need){committed=' ';restSince=now;}
+    if(committed===' '&&now-restSince>need*2.5&&text&&!text.endsWith(' ')){text+=' ';renderOut();}
+    return;
+  }
+  if(letter!==committed&&held>=need){committed=letter;text+=letter;renderOut();}
+}
+
+// ---------- Video export ----------
+// Fixed palette so exported videos look the same in any theme and can be read back by colour.
+const VCOL={bg:'#ffffff',fg:'#14202e',red:'#d6332a',yellow:'#f2c230',armL:'#1f6feb',armR:'#12a150',mark:'#ff00ff'};
+const VS=720;
+function drawVideoFrame(ctx,tl,t,seq){
+  const{st,L,R}=stateAt(tl,t,false);
+  drawFigure(ctx,VS,VS,L,R,{bg:VCOL.bg,fg:VCOL.fg,red:VCOL.red,yellow:VCOL.yellow,armL:VCOL.armL,armR:VCOL.armR});
+  const u=VS/600;
+  ctx.fillStyle=VCOL.mark;ctx.fillRect(8*u,8*u,18*u,18*u); // marker: "made by Trạm Semaphore"
+  ctx.fillStyle=VCOL.fg;ctx.textBaseline='alphabetic';
+  // message strip on top, current letter highlighted
+  ctx.font=`600 ${22*u}px "JetBrains Mono",monospace`;
+  const chars=[...seq],cw=ctx.measureText('M').width*1.15,maxW=VS-80*u;
+  const per=Math.max(1,Math.floor(maxW/cw)),row=st.idx>=0?Math.floor(Math.min(st.idx,chars.length-1)/per):0;
+  const vis=chars.slice(row*per,row*per+per),x0=(VS-vis.length*cw)/2;
+  vis.forEach((c,j)=>{const i=row*per+j;ctx.fillStyle=i===st.idx&&!st.end?VCOL.red:i<st.idx?'#8a96a6':VCOL.fg;ctx.fillText(c===' '?'·':c,x0+j*cw,48*u);});
+  if(st.idx>=0&&!st.end&&st.ch!==' '){ctx.fillStyle=VCOL.fg;ctx.font=`700 ${72*u}px "Barlow Condensed",sans-serif`;ctx.textAlign='right';ctx.fillText(st.ch,VS-28*u,VS-30*u);ctx.textAlign='left';}
+}
+const vidText=document.getElementById('vidText'),vspd=document.getElementById('vspd'),vspdVal=document.getElementById('vspdVal');
+const recBtn=document.getElementById('rec'),dlBtn=document.getElementById('dl'),selfBtn=document.getElementById('selfCheck');
+const recBar=document.getElementById('recBar'),recStatus=document.getElementById('recStatus'),recPreview=document.getElementById('recPreview');
+vspd.oninput=()=>vspdVal.textContent=fmt(vspd.value);
+let lastVideo=null;
+function pickMime(){
+  for(const m of['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])
+    if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;
+  return null;
+}
+function setStatus(el,msg,err){el.textContent=msg;el.classList.toggle('err',!!err);}
+async function recordVideo(textIn,per){
+  const seq=clean(textIn);if(!seq)throw new Error('Hãy nhập ít nhất một chữ cái A–Z.');
+  const mime=pickMime();if(!mime)throw new Error('Trình duyệt này không hỗ trợ ghi video.');
+  const tl=buildTimeline(seq,per,700);
+  const c=document.createElement('canvas');c.width=VS;c.height=VS;const ctx=c.getContext('2d');
+  drawVideoFrame(ctx,tl,0,seq);
+  const stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2_500_000}),chunks=[];
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  const done=new Promise(r=>rec.onstop=r);
+  rec.start(250);
+  const t0=performance.now();
+  await new Promise(res=>{
+    const tick=()=>{const t=performance.now()-t0;drawVideoFrame(ctx,tl,Math.min(t,tl.total-1),seq);
+      recBar.style.width=Math.min(100,t/tl.total*100)+'%';
+      if(t>=tl.total)return res();setTimeout(tick,1000/30);};
+    tick();
+  });
+  rec.stop();await done;stream.getTracks().forEach(t=>t.stop());
+  const type=mime.split(';')[0];
+  return{blob:new Blob(chunks,{type}),ext:type==='video/mp4'?'mp4':'webm',seq};
+}
+recBtn.onclick=async()=>{
+  recBtn.disabled=dlBtn.disabled=selfBtn.disabled=true;recBar.style.width='0%';
+  setStatus(recStatus,'Đang ghi video… giữ trang này mở cho đến khi xong.');
+  try{
+    lastVideo=await recordVideo(vidText.value,parseFloat(vspd.value));
+    recPreview.src=URL.createObjectURL(lastVideo.blob);recPreview.hidden=false;
+    setStatus(recStatus,`Xong: video ${lastVideo.ext.toUpperCase()}, ${(lastVideo.blob.size/1024).toFixed(0)} KB, nội dung "${lastVideo.seq}".`);
+    dlBtn.disabled=selfBtn.disabled=false;
+  }catch(e){setStatus(recStatus,e.message||String(e),true);}
+  recBtn.disabled=false;
+};
+dlBtn.onclick=async()=>{
+  if(!lastVideo)return;
+  const name='semaphore-'+lastVideo.seq.replace(/ /g,'_').slice(0,40)+'.'+lastVideo.ext;
+  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;}catch{}
+  if(dl){
+    try{await dl.save({filename:name,data:lastVideo.blob});setStatus(recStatus,'Đã gửi tệp '+name+' để lưu.');}
+    catch(e){setStatus(recStatus,e&&e.code==='declined'?'Bạn đã huỷ lưu tệp.':'Không lưu được tệp ở đây ('+(e&&e.code||e)+').',e&&e.code!=='declined');}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(lastVideo.blob);a.download=name;document.body.append(a);a.click();a.remove();
+};
+selfBtn.onclick=()=>{if(lastVideo)analyzeBlob(lastVideo.blob);};
+
+// ---------- Video analysis ----------
+const vidFile=document.getElementById('vidFile'),anaBar=document.getElementById('anaBar'),anaStatus=document.getElementById('anaStatus');
+const anaVideo=document.getElementById('anaVideo'),anaOut=document.getElementById('anaOut'),copyAna=document.getElementById('copyAna');
+const AW=300,acan=document.createElement('canvas');acan.width=AW;acan.height=AW;
+const actx=acan.getContext('2d',{willReadFrequently:true});
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const near=(p,c,tol)=>Math.abs(p[0]-c[0])+Math.abs(p[1]-c[1])+Math.abs(p[2]-c[2])<tol;
+// Reads an exported video frame by colour: each arm has its own colour around its own shoulder.
+function readAppFrame(){
+  const img=actx.getImageData(0,0,AW,AW).data,u=AW/600;
+  const px=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=AW||y>=AW)return[255,255,255];const i=(y*AW+x)*4;return[img[i],img[i+1],img[i+2]];};
+  const dirOf=(sx,col)=>{let sxs=0,sys=0,n=0;
+    for(const rad of[0.62,0.75,0.88])for(let a=0;a<360;a+=3){const[vx,vy]=vec(a),p=px(sx+vx*G.arm*rad*u,G.shY*u+vy*G.arm*rad*u);
+      if(near(p,col,150)){const r=a*Math.PI/180;sxs+=Math.sin(r);sys+=Math.cos(r);n++;}}
+    if(n<2)return null;let a=Math.atan2(sxs,sys)*180/Math.PI;if(a<0)a+=360;return Math.round(a/45)%8;};
+  const dL=dirOf(AW/2-G.sh*u,hex(VCOL.armL)),dR=dirOf(AW/2+G.sh*u,hex(VCOL.armR));
+  return dL===null||dR===null?null:pairToLetter(dL,dR);
+}
+function isAppVideo(){const u=AW/600;const p=actx.getImageData(Math.round(17*u),Math.round(17*u),1,1).data;return near([p[0],p[1],p[2]],hex(VCOL.mark),120);}
+// Turn a per-frame letter track into text
+function decodeTrack(track){
+  const runs=[];
+  for(const s of track){const l=runs[runs.length-1];if(l&&l.v===s.v)l.t1=s.t;else runs.push({v:s.v,t0:s.t,t1:s.t});}
+  runs.forEach((r,i)=>r.d=(i+1<runs.length?runs[i+1].t0:r.t1)-r.t0);
+  const kept=[];
+  for(const r of runs){
+    if(!r.v||r.v==='?')continue;
+    if(r.d<(r.v===' '?0.12:0.25))continue;
+    const l=kept[kept.length-1];if(l&&l.v===r.v){l.d+=r.d;continue;}
+    kept.push({...r});
+  }
+  const ds=kept.filter(r=>r.v!==' ').map(r=>r.d).sort((a,b)=>a-b),med=ds.length?ds[Math.floor(ds.length/2)]:0.8;
+  let out='';
+  kept.forEach((r,i)=>{
+    if(r.v!==' '){out+=r.v;return;}
+    if(i===0||i===kept.length-1)return;
+    if(r.d>=med*1.05&&!out.endsWith(' '))out+=' ';
+  });
+  return out.trim();
+}
+let anaLm=null,anaBusy=false;
+async function analyzeBlob(blob){
+  if(anaBusy)return;anaBusy=true;copyAna.disabled=true;anaOut.textContent='…';anaBar.style.width='0%';
+  show('video');
+  try{
+    anaVideo.hidden=false;anaVideo.src=URL.createObjectURL(blob);
+    await new Promise((res,rej)=>{anaVideo.onloadeddata=res;anaVideo.onerror=()=>rej(new Error('Không đọc được tệp video này.'));});
+    const vw=anaVideo.videoWidth,vh=anaVideo.videoHeight,side=Math.min(vw,vh);
+    const grab=()=>actx.drawImage(anaVideo,(vw-side)/2,(vh-side)/2,side,side,0,0,AW,AW);
+    // sample a few early frames to recognise videos made by this page
+    let app=false;
+    for(const t of[0.05,0.3,0.6]){anaVideo.currentTime=t;await new Promise(r=>{const f=()=>{anaVideo.removeEventListener('seeked',f);r();};anaVideo.addEventListener('seeked',f);setTimeout(f,1500);});
+      grab();if(isAppVideo()){app=true;break;}}
+    // Pose model needs the full frame; app videos use the colour reader on a square crop.
+    const full=document.createElement('canvas');full.width=Math.min(640,vw);full.height=Math.round(full.width*vh/vw);
+    const fctx2=full.getContext('2d');
+    if(!app){
+      setStatus(anaStatus,'Đang tải mô hình nhận diện tư thế…');
+      try{if(!anaLm)anaLm=await newLandmarker();}
+      catch{throw new Error('Không tải được mô hình nhận diện người. Kiểm tra kết nối Internet rồi thử lại.');}
+    }
+    setStatus(anaStatus,app?'Video do Trạm Semaphore tạo: đang đọc từng khung hình…':'Đang nhận diện tư thế từng khung hình…');
+    const track=[];let lastT=-1,tsBase=performance.now();
+    anaVideo.currentTime=0;anaVideo.playbackRate=app?2:1;
+    const dur=()=>isFinite(anaVideo.duration)?anaVideo.duration:0;
+    await new Promise((res,rej)=>{
+      const onFrame=(now,meta)=>{
+        const t=meta&&meta.mediaTime!=null?meta.mediaTime:anaVideo.currentTime;
+        if(t>lastT){lastT=t;
+          let v=null;
+          if(app){grab();v=readAppFrame();}
+          else{fctx2.drawImage(anaVideo,0,0,full.width,full.height);
+            const r=anaLm.detectForVideo(full,tsBase+t*1000);const lm=r.landmarks&&r.landmarks[0];
+            v=lm?readPose(lm,full.width,full.height).letter:null;}
+          track.push({t,v});
+          if(dur())anaBar.style.width=Math.min(100,t/dur()*100)+'%';
+          anaOut.textContent=decodeTrack(track)||'…';
+        }
+        if(!anaVideo.ended)schedule();
+      };
+      const schedule=()=>anaVideo.requestVideoFrameCallback?anaVideo.requestVideoFrameCallback(onFrame):requestAnimationFrame(n=>onFrame(n,null));
+      anaVideo.onended=()=>res();
+      schedule();
+      anaVideo.play().catch(rej);
+    });
+    const result=decodeTrack(track);
+    anaBar.style.width='100%';anaOut.textContent=result||'(không đọc được ký hiệu nào)';
+    setStatus(anaStatus,`Đã phân tích ${track.length} khung hình.`);
+    copyAna.disabled=!result;window.__lastDecode=result;
+  }catch(e){setStatus(anaStatus,e.message||String(e),true);anaOut.textContent='–';}
+  anaBusy=false;
+}
+vidFile.onchange=()=>{const f=vidFile.files[0];if(f)analyzeBlob(f);};
+copyAna.onclick=async()=>{const t=anaOut.textContent;try{await navigator.clipboard.writeText(t);setStatus(anaStatus,'Đã sao chép.');}
+  catch{const r=document.createRange();r.selectNodeContents(anaOut);const s=getSelection();s.removeAllRanges();s.addRange(r);setStatus(anaStatus,'Đã chọn sẵn chữ, nhấn Ctrl+C để sao chép.');}};
+
+// ---------- Init ----------
+function redrawAll(){drawChart();drawCurrent();}
+spd.oninput();vspd.oninput();buildStrip(clean(msgIn.value),-1);renderOut();redrawAll();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+window.__sem={recordVideo,analyzeBlob};
+</script>
+
+</html>
