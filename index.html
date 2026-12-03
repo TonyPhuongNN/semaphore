@@ -78,9 +78,12 @@ textarea{width:100%;font:500 18px var(--f-mono);padding:10px 12px;border:1px sol
 .status{font-size:14px;color:var(--muted);margin:0;min-height:1.5em}
 .status.err{color:var(--red)}
 input[type=file]{font:500 14px var(--f-body);max-width:100%}
-.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
-@media (max-width:700px){.about{grid-template-columns:minmax(0,1fr)}}
-#authorPhoto{width:100%;height:auto;aspect-ratio:4/3;border-radius:12px;object-fit:cover;border:1px solid var(--line);display:block}
+.about{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:560px){.about{grid-template-columns:minmax(0,1fr)}}
+#authorPhoto{width:230px;max-width:100%;height:auto;aspect-ratio:4/3;border-radius:10px;object-fit:cover;border:1px solid var(--line);display:block;cursor:zoom-in}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(8,12,18,.88);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));cursor:zoom-out}
+.lightbox img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lightbox button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));font:600 24px var(--f-body);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
 .photo{width:160px;max-width:100%;aspect-ratio:1/1;border-radius:50%;object-fit:cover;border:4px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;font:700 52px var(--f-display);color:var(--navy)}
 .about p{margin:0 0 10px;max-width:65ch}
 .byline{font:700 22px var(--f-display);text-transform:uppercase;letter-spacing:.03em;color:var(--navy);margin-top:14px}
@@ -230,7 +233,7 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
     <h2 data-i="aboutTitle">Giới thiệu</h2>
     <div class="about">
       <div>
-        <img class="photo" id="authorPhoto" src="author.jpg" alt="Ảnh tác giả">
+        <img id="authorPhoto" src="author.jpg" alt="Ảnh tác giả" tabindex="0" role="button">
         <div class="photo" id="authorPh" hidden aria-label="Ảnh tác giả">CS</div>
       </div>
       <div>
@@ -241,6 +244,7 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
     </div>
   </section>
 </div>
+<div class="lightbox" id="lightbox" hidden><img id="lbImg" alt=""><button id="lbClose" aria-label="Đóng">×</button></div>
 
 <script>
 
@@ -702,6 +706,12 @@ copyAna.onclick=async()=>{const t=anaOut.textContent;try{await navigator.clipboa
 // ---------- About photo (falls back to initials until author.jpg exists) ----------
 {const im=document.getElementById('authorPhoto'),ph=document.getElementById('authorPh');
  const fail=()=>{im.hidden=true;ph.hidden=false;};im.onerror=fail;if(im.complete&&!im.naturalWidth)fail();}
+// ---------- Photo lightbox ----------
+{const im=document.getElementById('authorPhoto'),lb=document.getElementById('lightbox'),li=document.getElementById('lbImg');
+ const open=()=>{li.src=im.src;li.alt=im.alt;lb.hidden=false;document.getElementById('lbClose').focus();};
+ const close=()=>{lb.hidden=true;im.focus();};
+ im.onclick=open;im.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
+ lb.onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)close();});}
 // ---------- Init ----------
 function redrawAll(){drawChart();drawCurrent();}
 applyLang();buildStrip(clean(msgIn.value),-1);renderOut();redrawAll();
