@@ -78,6 +78,19 @@ textarea{width:100%;font:500 18px var(--f-mono);padding:10px 12px;border:1px sol
 .status{font-size:14px;color:var(--muted);margin:0;min-height:1.5em}
 .status.err{color:var(--red)}
 input[type=file]{font:500 14px var(--f-body);max-width:100%}
+.about{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:560px){.about{grid-template-columns:minmax(0,1fr)}}
+.photo{width:160px;max-width:100%;aspect-ratio:1/1;border-radius:50%;object-fit:cover;border:4px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;font:700 52px var(--f-display);color:var(--navy)}
+.about p{margin:0 0 10px;max-width:65ch}
+.byline{font:700 22px var(--f-display);text-transform:uppercase;letter-spacing:.03em;color:var(--navy);margin-top:14px}
+.byline span{color:var(--red)}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+@media (max-width:760px){.hdr-right{align-items:flex-start}}
+.lang{display:flex;align-items:center;gap:6px}
+.lang-label{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.lang button{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:5px 10px;border-radius:7px;cursor:pointer}
+.lang button svg{width:22px;height:auto;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.lang button[aria-pressed="true"]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
 .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .chart figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;background:var(--bg);cursor:pointer}
 .chart figure.hit{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
@@ -91,12 +104,19 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
   <header>
     <div>
       <h1><span class="flag"></span>Trạm Semaphore</h1>
-      <p>Đứng trước camera, giơ hai tay theo ký hiệu cờ semaphore để máy đọc thành chữ. Hoặc gõ một câu và xem hình người phát tín hiệu từng chữ.</p>
+      <p data-i="intro">Đứng trước camera, giơ hai tay theo ký hiệu cờ semaphore để máy đọc thành chữ. Hoặc gõ một câu và xem hình người phát tín hiệu từng chữ.</p>
+    </div>
+    <div class="hdr-right">
+    <div class="lang" role="group" aria-label="Ngôn ngữ / Language">
+      <span class="lang-label" data-i="lang">Ngôn ngữ</span>
+      <button id="lang-vi" aria-pressed="true"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#da251d"/><polygon fill="#ffff00" points="15,3.6 16.27,7.5 20.4,7.5 17.06,9.92 18.33,13.84 15,11.42 11.67,13.84 12.94,9.92 9.6,7.5 13.73,7.5"/></svg>VN</button>
+      <button id="lang-en" aria-pressed="false"><svg viewBox="0 0 38 20" aria-hidden="true"><rect width="38" height="20" fill="#fff"/><rect y="0.000" width="38" height="1.538" fill="#b22234"/><rect y="3.077" width="38" height="1.538" fill="#b22234"/><rect y="6.154" width="38" height="1.538" fill="#b22234"/><rect y="9.231" width="38" height="1.538" fill="#b22234"/><rect y="12.308" width="38" height="1.538" fill="#b22234"/><rect y="15.385" width="38" height="1.538" fill="#b22234"/><rect y="18.462" width="38" height="1.538" fill="#b22234"/><rect width="15.2" height="10.77" fill="#3c3b6e"/><circle cx="1.60" cy="1.30" r=".45" fill="#fff"/><circle cx="4.10" cy="1.30" r=".45" fill="#fff"/><circle cx="6.60" cy="1.30" r=".45" fill="#fff"/><circle cx="9.10" cy="1.30" r=".45" fill="#fff"/><circle cx="11.60" cy="1.30" r=".45" fill="#fff"/><circle cx="14.10" cy="1.30" r=".45" fill="#fff"/><circle cx="2.85" cy="3.10" r=".45" fill="#fff"/><circle cx="5.35" cy="3.10" r=".45" fill="#fff"/><circle cx="7.85" cy="3.10" r=".45" fill="#fff"/><circle cx="10.35" cy="3.10" r=".45" fill="#fff"/><circle cx="12.85" cy="3.10" r=".45" fill="#fff"/><circle cx="1.60" cy="4.90" r=".45" fill="#fff"/><circle cx="4.10" cy="4.90" r=".45" fill="#fff"/><circle cx="6.60" cy="4.90" r=".45" fill="#fff"/><circle cx="9.10" cy="4.90" r=".45" fill="#fff"/><circle cx="11.60" cy="4.90" r=".45" fill="#fff"/><circle cx="14.10" cy="4.90" r=".45" fill="#fff"/><circle cx="2.85" cy="6.70" r=".45" fill="#fff"/><circle cx="5.35" cy="6.70" r=".45" fill="#fff"/><circle cx="7.85" cy="6.70" r=".45" fill="#fff"/><circle cx="10.35" cy="6.70" r=".45" fill="#fff"/><circle cx="12.85" cy="6.70" r=".45" fill="#fff"/><circle cx="1.60" cy="8.50" r=".45" fill="#fff"/><circle cx="4.10" cy="8.50" r=".45" fill="#fff"/><circle cx="6.60" cy="8.50" r=".45" fill="#fff"/><circle cx="9.10" cy="8.50" r=".45" fill="#fff"/><circle cx="11.60" cy="8.50" r=".45" fill="#fff"/><circle cx="14.10" cy="8.50" r=".45" fill="#fff"/><circle cx="2.85" cy="10.30" r=".45" fill="#fff"/><circle cx="5.35" cy="10.30" r=".45" fill="#fff"/><circle cx="7.85" cy="10.30" r=".45" fill="#fff"/><circle cx="10.35" cy="10.30" r=".45" fill="#fff"/><circle cx="12.85" cy="10.30" r=".45" fill="#fff"/></svg>EN</button>
     </div>
     <div class="tabs" role="tablist">
-      <button role="tab" id="tab-cam" aria-selected="true">Nhận diện camera</button>
-      <button role="tab" id="tab-play" aria-selected="false">Phát tín hiệu</button>
+      <button role="tab" id="tab-cam" aria-selected="true" data-i="tabCam">Nhận diện camera</button>
+      <button role="tab" id="tab-play" aria-selected="false" data-i="tabPlay">Phát tín hiệu</button>
       <button role="tab" id="tab-video" aria-selected="false">Video</button>
+    </div>
     </div>
   </header>
 
@@ -107,32 +127,33 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
         <video id="video" playsinline muted></video>
         <canvas id="overlay"></canvas>
         <div class="msg" id="camMsg">
-          <button class="btn primary" id="startCam">Bật camera</button>
-          <p id="camStatus">Đứng cách camera 2–3 m để thấy rõ vai và hai bàn tay. Ảnh chỉ xử lý trên máy bạn.</p>
+          <button class="btn primary" id="startCam" data-i="startCam">Bật camera</button>
+          <p id="camStatus" data-i="camHint">Đứng cách camera 2–3 m để thấy rõ vai và hai bàn tay. Ảnh chỉ xử lý trên máy bạn.</p>
         </div>
       </div>
     </div>
     <div class="side">
       <div>
-        <p class="label">Ký hiệu đang thấy</p>
+        <p class="label" data-i="seeing">Ký hiệu đang thấy</p>
         <div class="big" id="cur">–</div>
         <div class="hold"><i id="holdBar"></i></div>
-        <p class="arms" id="arms">Tay trái: – · Tay phải: –</p>
+        <p class="arms" id="arms">–</p>
       </div>
       <div>
-        <p class="label">Văn bản đã nhận</p>
+        <p class="label" data-i="received">Văn bản đã nhận</p>
         <div class="out" id="out"><span class="caret"></span></div>
       </div>
       <div class="row">
-        <button class="btn" id="bs">Xoá ký tự</button>
-        <button class="btn" id="spc">Thêm dấu cách</button>
-        <button class="btn" id="clr">Xoá hết</button>
+        <button class="btn" id="stopCam" hidden data-i="stopCam">Tắt camera</button>
+        <button class="btn" id="bs" data-i="bs">Xoá ký tự</button>
+        <button class="btn" id="spc" data-i="spc">Thêm dấu cách</button>
+        <button class="btn" id="clr" data-i="clr">Xoá hết</button>
       </div>
       <div>
-        <p class="label">Giữ tư thế <span id="holdVal">0,8</span> giây để ghi nhận</p>
+        <p class="label"><span data-i="hold1">Giữ tư thế</span> <span id="holdVal">0,8</span> <span data-i="hold2">giây để ghi nhận</span></p>
         <input type="range" id="holdMs" min="300" max="2000" step="100" value="800">
       </div>
-      <p class="note">Hạ cả hai tay xuống (tư thế nghỉ) để ngắt giữa các chữ và để gõ hai chữ giống nhau liên tiếp. Nghỉ lâu sẽ thêm dấu cách.</p>
+      <p class="note" data-i="restNote">Hạ cả hai tay xuống (tư thế nghỉ) để ngắt giữa các chữ và để gõ hai chữ giống nhau liên tiếp. Nghỉ lâu sẽ thêm dấu cách.</p>
     </div>
   </section>
 
@@ -141,21 +162,21 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
     <div style="min-width:0"><canvas id="figure" width="600" height="600"></canvas></div>
     <div class="side">
       <div>
-        <p class="label"><label for="msgIn">Nội dung cần truyền</label></p>
+        <p class="label"><label for="msgIn" data-i="msgLabel">Nội dung cần truyền</label></p>
         <textarea id="msgIn" rows="2">SOS CUU TOI</textarea>
-        <p class="note">Dấu tiếng Việt được bỏ tự động; chỉ phát chữ A–Z và dấu cách.</p>
+        <p class="note" data-i="accentNote">Dấu tiếng Việt được bỏ tự động; chỉ phát chữ A–Z và dấu cách.</p>
       </div>
       <div class="row">
-        <button class="btn primary" id="play">Phát</button>
-        <button class="btn" id="stop">Dừng lại</button>
-        <label class="row" style="gap:6px"><input type="checkbox" id="loop"> Lặp lại</label>
+        <button class="btn primary" id="play" data-i="play">Phát</button>
+        <button class="btn" id="stop" data-i="stop">Dừng lại</button>
+        <label class="row" style="gap:6px"><input type="checkbox" id="loop"> <span data-i="loop">Lặp lại</span></label>
       </div>
       <div>
-        <p class="label">Tốc độ: <span id="spdVal">1,0</span> giây mỗi chữ</p>
+        <p class="label"><span data-i="speed1">Tốc độ:</span> <span id="spdVal">1,0</span> <span data-i="speed2">giây mỗi chữ</span></p>
         <input type="range" id="spd" min="0.4" max="2.5" step="0.1" value="1">
       </div>
       <div>
-        <p class="label">Đang phát</p>
+        <p class="label" data-i="nowPlaying">Đang phát</p>
         <div class="big" id="playCur" style="font-size:72px;min-height:72px">–</div>
       </div>
       <div class="strip" id="strip"></div>
@@ -165,50 +186,135 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
   <!-- VIDEO -->
   <section id="view-video" class="panel grid2" hidden>
     <div class="card">
-      <h3>Tạo video từ dòng chữ</h3>
+      <h3 data-i="makeVid">Tạo video từ dòng chữ</h3>
       <div>
-        <p class="label"><label for="vidText">Dòng chữ</label></p>
+        <p class="label"><label for="vidText" data-i="vidTextLabel">Dòng chữ</label></p>
         <textarea id="vidText" rows="2">HELLO WORLD</textarea>
       </div>
       <div>
-        <p class="label">Tốc độ: <span id="vspdVal">1,0</span> giây mỗi chữ</p>
+        <p class="label"><span data-i="speed1">Tốc độ:</span> <span id="vspdVal">1,0</span> <span data-i="speed2">giây mỗi chữ</span></p>
         <input type="range" id="vspd" min="0.6" max="2.5" step="0.1" value="1">
       </div>
       <div class="row">
-        <button class="btn primary" id="rec">Tạo video</button>
-        <button class="btn" id="dl" disabled>Tải video xuống</button>
-        <button class="btn" id="selfCheck" disabled>Phân tích video này</button>
+        <button class="btn primary" id="rec" data-i="rec">Tạo video</button>
+        <button class="btn" id="dl" disabled data-i="dl">Tải video xuống</button>
+        <button class="btn" id="selfCheck" disabled data-i="selfCheck">Phân tích video này</button>
       </div>
       <div class="hold"><i id="recBar"></i></div>
-      <p class="status" id="recStatus">Video được ghi theo thời gian thực, nên hãy để trang mở cho đến khi xong.</p>
+      <p class="status" id="recStatus" data-i="recHint">Video được ghi theo thời gian thực, nên hãy để trang mở cho đến khi xong.</p>
       <video id="recPreview" class="vid" controls playsinline muted hidden></video>
     </div>
     <div class="card">
-      <h3>Phân tích video</h3>
-      <p class="note">Chọn video quay người làm ký hiệu semaphore, hoặc video do trang này tạo ra. Máy sẽ xem từng khung hình và đọc ra chữ.</p>
+      <h3 data-i="anaVid">Phân tích video</h3>
+      <p class="note" data-i="anaHint">Chọn video quay người làm ký hiệu semaphore, hoặc video do trang này tạo ra. Máy sẽ xem từng khung hình và đọc ra chữ.</p>
       <input type="file" id="vidFile" accept="video/*">
       <div class="hold"><i id="anaBar"></i></div>
       <p class="status" id="anaStatus"></p>
       <video id="anaVideo" class="vid" playsinline muted hidden></video>
       <div>
-        <p class="label">Nội dung đọc được</p>
+        <p class="label" data-i="decoded">Nội dung đọc được</p>
         <div class="out" id="anaOut">–</div>
       </div>
-      <div class="row"><button class="btn" id="copyAna" disabled>Sao chép</button></div>
+      <div class="row"><button class="btn" id="copyAna" disabled data-i="copy">Sao chép</button></div>
     </div>
   </section>
 
   <section class="panel">
-    <h2>Bảng mã A–Z</h2>
-    <p class="note" style="margin-bottom:12px">Hình vẽ theo góc nhìn của người quan sát (người phát tín hiệu quay mặt về phía bạn). Bấm vào một chữ để xem hình động.</p>
+    <h2 data-i="chartTitle">Bảng mã A–Z</h2>
+    <p class="note" style="margin-bottom:12px" data-i="chartNote">Hình vẽ theo góc nhìn của người quan sát (người phát tín hiệu quay mặt về phía bạn). Bấm vào một chữ để xem hình động.</p>
     <div class="chart" id="chart"></div>
+  </section>
+
+  <section class="panel" id="about">
+    <h2 data-i="aboutTitle">Giới thiệu</h2>
+    <div class="about">
+      <div>
+        <img class="photo" id="authorPhoto" src="author.jpg" alt="Ảnh tác giả">
+        <div class="photo" id="authorPh" hidden aria-label="Ảnh tác giả">CS</div>
+      </div>
+      <div>
+        <p data-i="about1">Semaphore là cách truyền chữ bằng hai lá cờ đỏ vàng: mỗi chữ cái ứng với một tư thế của hai cánh tay, mỗi tay chỉ một trong tám hướng cách nhau 45°. Người ta dùng nó trên tàu biển, trong hướng đạo sinh, và cả làm bài thể dục cho học sinh.</p>
+        <p data-i="about2">Trạm Semaphore giúp bạn tập và kiểm tra ký hiệu: máy đọc tư thế của bạn qua camera, phát lại bất kỳ câu nào bằng hình động, xuất video và đọc lại nội dung từ video.</p>
+        <p class="byline"><span data-i="by1" style="color:inherit">Tác giả:</span> <span>CHIM SẺ</span> <span data-i="by2" style="color:inherit">với sự trợ giúp của Claude Code</span></p>
+      </div>
+    </div>
   </section>
 </div>
 
 <script>
+
+// ---------- Language ----------
+const HOST='pages'; // build script sets 'pages' or 'embed'
+const I18N={
+vi:{intro:'Đứng trước camera, giơ hai tay theo ký hiệu cờ semaphore để máy đọc thành chữ. Hoặc gõ một câu và xem hình người phát tín hiệu từng chữ.',
+tabCam:'Nhận diện camera',tabPlay:'Phát tín hiệu',lang:'Ngôn ngữ',startCam:'Bật camera',stopCam:'Tắt camera',
+camHint:'Đứng cách camera 2–3 m để thấy rõ vai và hai bàn tay. Ảnh chỉ xử lý trên máy bạn.',
+seeing:'Ký hiệu đang thấy',received:'Văn bản đã nhận',bs:'Xoá ký tự',spc:'Thêm dấu cách',clr:'Xoá hết',hold1:'Giữ tư thế',hold2:'giây để ghi nhận',
+restNote:'Hạ cả hai tay xuống (tư thế nghỉ) để ngắt giữa các chữ và để gõ hai chữ giống nhau liên tiếp. Nghỉ lâu sẽ thêm dấu cách.',
+msgLabel:'Nội dung cần truyền',accentNote:'Dấu tiếng Việt được bỏ tự động; chỉ phát chữ A–Z và dấu cách.',play:'Phát',replay:'Phát lại',stop:'Dừng lại',loop:'Lặp lại',
+speed1:'Tốc độ:',speed2:'giây mỗi chữ',nowPlaying:'Đang phát',makeVid:'Tạo video từ dòng chữ',vidTextLabel:'Dòng chữ',rec:'Tạo video',dl:'Tải video xuống',selfCheck:'Phân tích video này',
+recHint:'Video được ghi theo thời gian thực, nên hãy để trang mở cho đến khi xong.',anaVid:'Phân tích video',
+anaHint:'Chọn video quay người làm ký hiệu semaphore, hoặc video do trang này tạo ra. Máy sẽ xem từng khung hình và đọc ra chữ.',
+decoded:'Nội dung đọc được',copy:'Sao chép',chartTitle:'Bảng mã A–Z',chartNote:'Hình vẽ theo góc nhìn của người quan sát (người phát tín hiệu quay mặt về phía bạn). Bấm vào một chữ để xem hình động.',
+aboutTitle:'Giới thiệu',about1:'Semaphore là cách truyền chữ bằng hai lá cờ đỏ vàng: mỗi chữ cái ứng với một tư thế của hai cánh tay, mỗi tay chỉ một trong tám hướng cách nhau 45°. Người ta dùng nó trên tàu biển, trong hướng đạo sinh, và cả làm bài thể dục cho học sinh.',
+about2:'Trạm Semaphore giúp bạn tập và kiểm tra ký hiệu: máy đọc tư thế của bạn qua camera, phát lại bất kỳ câu nào bằng hình động, xuất video và đọc lại nội dung từ video.',
+by1:'Tác giả:',by2:'với sự trợ giúp của Claude Code',photoAlt:'Ảnh tác giả',
+dirs:["xuống","chéo dưới-trái","ngang trái","chéo trên-trái","lên","chéo trên-phải","ngang phải","chéo dưới-phải"],
+armR:'Tay phải',armL:'Tay trái',noArms:'Chưa thấy rõ vai và cổ tay',noPerson:'Không thấy người trong khung hình',rest:'Nghỉ',
+camStopped:'Đã tắt camera. Bấm "Bật camera" để tiếp tục.',camAsk:'Đang xin quyền camera…',modelLoad:'Đang tải mô hình nhận diện tư thế (khoảng 5 MB)…',
+modelFail:'Không tải được mô hình nhận diện. Kiểm tra kết nối Internet rồi mở lại trang.',
+noCam_artifact:'Không mở được camera ở đây. Trang xem trên claude.ai không được dùng camera: hãy mở https://tonyphuongnn.github.io/semaphore/ bằng Chrome, Edge hoặc Safari. Tab "Phát tín hiệu" và "Video" vẫn dùng được ngay tại đây.',
+noCam_pages:'Không mở được camera. Hãy bấm vào biểu tượng ổ khoá trên thanh địa chỉ, cho phép Camera rồi tải lại trang.',
+noCam_embed:'Khung nhúng này không được dùng camera. Hãy mở https://tonyphuongnn.github.io/semaphore/ trong tab riêng.',
+needLetter:'Hãy nhập ít nhất một chữ cái A–Z.',noRec:'Trình duyệt này không hỗ trợ ghi video.',recording:'Đang ghi video… giữ trang này mở cho đến khi xong.',
+recDone:(ext,kb,seq)=>`Xong: video ${ext}, ${kb} KB, nội dung "${seq}".`,saved:n=>'Đã gửi tệp '+n+' để lưu.',declined:'Bạn đã huỷ lưu tệp.',saveFail:c=>'Không lưu được tệp ở đây ('+c+').',
+badVideo:'Không đọc được tệp video này.',anaModel:'Đang tải mô hình nhận diện tư thế…',
+anaModelFail_artifact:'Không tải được mô hình nhận diện người. Trên claude.ai chỉ đọc được video do trang này tạo; với video quay người thật, hãy mở https://tonyphuongnn.github.io/semaphore/.',
+anaModelFail_pages:'Không tải được mô hình nhận diện người. Kiểm tra kết nối Internet rồi thử lại.',
+anaModelFail_embed:'Ở đây chỉ đọc được video do trang này tạo; với video người thật hãy mở https://tonyphuongnn.github.io/semaphore/.',
+anaApp:'Video do Trạm Semaphore tạo: đang đọc từng khung hình…',anaPose:'Đang nhận diện tư thế từng khung hình…',noSigns:'(không đọc được ký hiệu nào)',
+anaDone:n=>`Đã phân tích ${n} khung hình.`,copied:'Đã sao chép.',selected:'Đã chọn sẵn chữ, nhấn Ctrl+C để sao chép.'},
+en:{intro:'Stand in front of the camera and raise both arms in flag semaphore positions to have them read as letters. Or type a sentence and watch a signaller send it letter by letter.',
+tabCam:'Camera reader',tabPlay:'Send signal',lang:'Language',startCam:'Turn on camera',stopCam:'Turn off camera',
+camHint:'Stand 2–3 m from the camera so your shoulders and both hands are visible. Video is processed only on your device.',
+seeing:'Current sign',received:'Received text',bs:'Delete letter',spc:'Add space',clr:'Clear all',hold1:'Hold the pose for',hold2:'seconds to register',
+restNote:'Lower both arms (rest position) between letters and before repeating the same letter. A long rest adds a space.',
+msgLabel:'Message to send',accentNote:'Accents are removed automatically; only letters A–Z and spaces are sent.',play:'Play',replay:'Replay',stop:'Stop',loop:'Loop',
+speed1:'Speed:',speed2:'seconds per letter',nowPlaying:'Now sending',makeVid:'Make a video from text',vidTextLabel:'Text',rec:'Make video',dl:'Download video',selfCheck:'Analyse this video',
+recHint:'The video records in real time, so keep this page open until it finishes.',anaVid:'Analyse a video',
+anaHint:'Choose a video of a person signalling semaphore, or a video made by this page. Each frame is checked and the letters are read out.',
+decoded:'Decoded text',copy:'Copy',chartTitle:'A–Z chart',chartNote:"Drawn from the observer's view (the signaller faces you). Click a letter to see it animated.",
+aboutTitle:'About',about1:'Semaphore sends letters with two red-and-yellow flags: each letter is one position of the two arms, and each arm points in one of eight directions 45° apart. It is used at sea, in scouting, and even as a school exercise routine.',
+about2:'Trạm Semaphore helps you practise and check your signs: it reads your pose through the camera, plays any sentence as an animation, exports videos and reads messages back from video.',
+by1:'Author:',by2:'with help from Claude Code',photoAlt:'Author photo',
+dirs:["down","low left","left","high left","up","high right","right","low right"],
+armR:'Right arm',armL:'Left arm',noArms:'Shoulders and wrists not clearly visible',noPerson:'No person in frame',rest:'Rest',
+camStopped:'Camera is off. Click "Turn on camera" to continue.',camAsk:'Asking for camera permission…',modelLoad:'Loading the pose model (about 5 MB)…',
+modelFail:'Could not load the pose model. Check your internet connection and reload the page.',
+noCam_artifact:'The camera cannot be used here: pages viewed on claude.ai have no camera access. Open https://tonyphuongnn.github.io/semaphore/ in Chrome, Edge or Safari. The "Send signal" and "Video" tabs still work here.',
+noCam_pages:'Could not open the camera. Click the lock icon in the address bar, allow Camera, then reload the page.',
+noCam_embed:'This embedded frame cannot use the camera. Open https://tonyphuongnn.github.io/semaphore/ in its own tab.',
+needLetter:'Enter at least one letter A–Z.',noRec:'This browser cannot record video.',recording:'Recording… keep this page open until it finishes.',
+recDone:(ext,kb,seq)=>`Done: ${ext} video, ${kb} KB, message "${seq}".`,saved:n=>'Sent '+n+' to be saved.',declined:'You cancelled the download.',saveFail:c=>'Could not save the file here ('+c+').',
+badVideo:'Could not read this video file.',anaModel:'Loading the pose model…',
+anaModelFail_artifact:'Could not load the person-detection model. On claude.ai only videos made by this page can be read; for videos of real people open https://tonyphuongnn.github.io/semaphore/.',
+anaModelFail_pages:'Could not load the person-detection model. Check your internet connection and try again.',
+anaModelFail_embed:'Only videos made by this page can be read here; for videos of real people open https://tonyphuongnn.github.io/semaphore/.',
+anaApp:'Video made by Trạm Semaphore: reading each frame…',anaPose:'Detecting the pose in each frame…',noSigns:'(no signs recognised)',
+anaDone:n=>`Analysed ${n} frames.`,copied:'Copied.',selected:'Text selected, press Ctrl+C to copy.'}};
+let LANG='vi';try{const v=localStorage.getItem('sem-lang');if(v==='en'||v==='vi')LANG=v;}catch{}
+const T=(k,...a)=>{const d=I18N[LANG],v=d[k]!==undefined?d[k]:d[k+'_'+HOST];return typeof v==='function'?v(...a):v;};
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=T(el.dataset.i);});
+  document.getElementById('lang-vi').setAttribute('aria-pressed',LANG==='vi');document.getElementById('lang-en').setAttribute('aria-pressed',LANG==='en');
+  document.getElementById('authorPhoto').alt=T('photoAlt');
+  if(typeof spd!=='undefined'){spd.oninput();vspd.oninput();holdMs.oninput();if(!anim)play.textContent=T('play');else play.textContent=T('replay');}
+}
+function setLang(l){LANG=l;try{localStorage.setItem('sem-lang',l);}catch{}applyLang();}
+document.getElementById('lang-vi').onclick=()=>setLang('vi');document.getElementById('lang-en').onclick=()=>setLang('en');
 // ---------- Semaphore model (observer's view) ----------
 // Direction indices: 0=S 1=SW 2=W 3=NW 4=N 5=NE 6=E 7=SE  (SW = observer's lower-left)
-const DIR_NAME=["xuống","chéo dưới-trái","ngang trái","chéo trên-trái","lên","chéo trên-phải","ngang phải","chéo dưới-phải"];
 const CODE={A:[0,1],B:[0,2],C:[0,3],D:[0,4],E:[0,5],F:[0,6],G:[0,7],
   H:[1,2],I:[1,3],K:[1,4],L:[1,5],M:[1,6],N:[1,7],
   O:[2,3],P:[2,4],Q:[2,5],R:[2,6],S:[2,7],
@@ -302,19 +408,19 @@ function buildStrip(seq,idx){
     if(i===idx)s.classList.add('on');else if(i<idx)s.classList.add('done');strip.append(s);});
 }
 function drawCurrent(){drawFigure(fctx,600,600,curL,curR);}
-function stopPlay(){if(anim){cancelAnimationFrame(anim.raf);anim=null;}play.textContent='Phát';}
+function stopPlay(){if(anim){cancelAnimationFrame(anim.raf);anim=null;}play.textContent=T('play');}
 function startPlay(){
   stopPlay();
   const seq=clean(msgIn.value);if(!seq){buildStrip('',-1);playCur.textContent='–';return;}
   const tl=buildTimeline(seq,parseFloat(spd.value));
   tl.steps[0].from=[curL,curR];
-  anim={tl,seq,t0:performance.now(),raf:0};play.textContent='Phát lại';
+  anim={tl,seq,t0:performance.now(),raf:0};play.textContent=T('replay');
   const tick=now=>{
     if(!anim)return;
     let t=now-anim.t0;
     if(t>=tl.total){
       if(document.getElementById('loop').checked){anim.t0=now;t=0;}
-      else{const e=stateAt(tl,tl.total-1,true);curL=e.L;curR=e.R;drawCurrent();buildStrip(seq,seq.length);playCur.textContent='–';anim=null;play.textContent='Phát';return;}
+      else{const e=stateAt(tl,tl.total-1,true);curL=e.L;curR=e.R;drawCurrent();buildStrip(seq,seq.length);playCur.textContent='–';anim=null;play.textContent=T('play');return;}
     }
     const{st,L,R}=stateAt(tl,t,reduce);curL=L;curR=R;drawCurrent();
     if(st.idx>=0&&!st.end){buildStrip(seq,st.idx);playCur.textContent=st.ch===' '?'␣':st.ch;}
@@ -323,7 +429,7 @@ function startPlay(){
   anim.raf=requestAnimationFrame(tick);
 }
 play.onclick=startPlay;document.getElementById('stop').onclick=stopPlay;
-const fmt=v=>parseFloat(v).toFixed(1).replace('.',',');
+const fmt=v=>{const x=parseFloat(v).toFixed(1);return LANG==='vi'?x.replace('.',','):x;};
 spd.oninput=()=>spdVal.textContent=fmt(spd.value);
 msgIn.oninput=()=>buildStrip(clean(msgIn.value),-1);
 
@@ -362,18 +468,25 @@ document.getElementById('bs').onclick=()=>{text=text.slice(0,-1);renderOut();};
 document.getElementById('spc').onclick=()=>{text+=' ';renderOut();};
 document.getElementById('clr').onclick=()=>{text='';renderOut();};
 function setHit(letter){for(const k in chartCells)chartCells[k].f.classList.toggle('hit',k===letter);}
-const NO_CAM='Không mở được camera ở đây. Trình duyệt chưa cho trang dùng camera. Hãy bấm vào biểu tượng ổ khoá trên thanh địa chỉ, cho phép Camera rồi tải lại trang. Tab "Phát tín hiệu" và "Video" vẫn dùng được ngay tại đây.';
 
+const stopCamBtn=document.getElementById('stopCam');
+function stopCamera(){
+  running=false;const st=video.srcObject;if(st)st.getTracks().forEach(t=>t.stop());video.srcObject=null;
+  octx.clearRect(0,0,ov.width,ov.height);stopCamBtn.hidden=true;camMsg.hidden=false;startBtn.disabled=false;
+  camStatus.textContent=T('camStopped');curEl.textContent='–';holdBar.style.width='0%';
+  armsEl.textContent='–';setHit(null);cand=null;committed=null;lastVideoTime=-1;
+}
+stopCamBtn.onclick=stopCamera;
 startBtn.onclick=async()=>{
-  startBtn.disabled=true;camStatus.textContent='Đang xin quyền camera…';
+  startBtn.disabled=true;camStatus.textContent=T('camAsk');
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:720},facingMode:'user'},audio:false});}
-  catch(e){startBtn.disabled=false;camStatus.textContent=NO_CAM;return;}
+  catch(e){startBtn.disabled=false;camStatus.textContent=T('noCam');return;}
   video.srcObject=stream;await video.play();
-  camStatus.textContent='Đang tải mô hình nhận diện tư thế (khoảng 5 MB)…';
+  camStatus.textContent=T('modelLoad');
   try{camLm=await newLandmarker();}
-  catch(e){camStatus.textContent='Không tải được mô hình nhận diện. Kiểm tra kết nối Internet rồi mở lại trang.';startBtn.disabled=false;return;}
-  camMsg.hidden=true;running=true;requestAnimationFrame(loop);
+  catch(e){camStatus.textContent=T('modelFail');startBtn.disabled=false;return;}
+  camMsg.hidden=true;running=true;stopCamBtn.hidden=false;requestAnimationFrame(loop);
 };
 function drawArms(ctx,pts,W){
   const{rs,rw,ls,lw}=pts;ctx.lineCap='round';
@@ -392,8 +505,8 @@ function loop(){
     const res=camLm.detectForVideo(video,now);octx.clearRect(0,0,W,H);
     const lm=res.landmarks&&res.landmarks[0];let letter=null;
     if(lm){const r=readPose(lm,W,H);drawArms(octx,r.pts,W);letter=r.letter;
-      armsEl.textContent=r.letter===null?'Chưa thấy rõ vai và cổ tay':'Tay phải: '+DIR_NAME[r.dR]+' · Tay trái: '+DIR_NAME[r.dL];}
-    else armsEl.textContent='Không thấy người trong khung hình';
+      armsEl.textContent=r.letter===null?T('noArms'):T('armR')+': '+T('dirs')[r.dR]+' · '+T('armL')+': '+T('dirs')[r.dL];}
+    else armsEl.textContent=T('noPerson');
     handleLetter(letter,now);
   }
   requestAnimationFrame(loop);
@@ -401,7 +514,7 @@ function loop(){
 function handleLetter(letter,now){
   if(letter!==cand){cand=letter;candSince=now;}
   const held=now-candSince,need=+holdMs.value;
-  curEl.textContent=letter===null?'–':letter===' '?'Nghỉ':letter;
+  curEl.textContent=letter===null?'–':letter===' '?T('rest'):letter;
   curEl.style.color=letter==='?'?'var(--muted)':'';
   setHit(letter&&/[A-Z]/.test(letter)?letter:null);
   const valid=letter&&letter!=='?';
@@ -445,8 +558,8 @@ function pickMime(){
 }
 function setStatus(el,msg,err){el.textContent=msg;el.classList.toggle('err',!!err);}
 async function recordVideo(textIn,per){
-  const seq=clean(textIn);if(!seq)throw new Error('Hãy nhập ít nhất một chữ cái A–Z.');
-  const mime=pickMime();if(!mime)throw new Error('Trình duyệt này không hỗ trợ ghi video.');
+  const seq=clean(textIn);if(!seq)throw new Error(T('needLetter'));
+  const mime=pickMime();if(!mime)throw new Error(T('noRec'));
   const tl=buildTimeline(seq,per,700);
   const c=document.createElement('canvas');c.width=VS;c.height=VS;const ctx=c.getContext('2d');
   drawVideoFrame(ctx,tl,0,seq);
@@ -467,11 +580,11 @@ async function recordVideo(textIn,per){
 }
 recBtn.onclick=async()=>{
   recBtn.disabled=dlBtn.disabled=selfBtn.disabled=true;recBar.style.width='0%';
-  setStatus(recStatus,'Đang ghi video… giữ trang này mở cho đến khi xong.');
+  setStatus(recStatus,T('recording'));
   try{
     lastVideo=await recordVideo(vidText.value,parseFloat(vspd.value));
     recPreview.src=URL.createObjectURL(lastVideo.blob);recPreview.hidden=false;
-    setStatus(recStatus,`Xong: video ${lastVideo.ext.toUpperCase()}, ${(lastVideo.blob.size/1024).toFixed(0)} KB, nội dung "${lastVideo.seq}".`);
+    setStatus(recStatus,T('recDone',lastVideo.ext.toUpperCase(),(lastVideo.blob.size/1024).toFixed(0),lastVideo.seq));
     dlBtn.disabled=selfBtn.disabled=false;
   }catch(e){setStatus(recStatus,e.message||String(e),true);}
   recBtn.disabled=false;
@@ -481,8 +594,8 @@ dlBtn.onclick=async()=>{
   const name='semaphore-'+lastVideo.seq.replace(/ /g,'_').slice(0,40)+'.'+lastVideo.ext;
   let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;}catch{}
   if(dl){
-    try{await dl.save({filename:name,data:lastVideo.blob});setStatus(recStatus,'Đã gửi tệp '+name+' để lưu.');}
-    catch(e){setStatus(recStatus,e&&e.code==='declined'?'Bạn đã huỷ lưu tệp.':'Không lưu được tệp ở đây ('+(e&&e.code||e)+').',e&&e.code!=='declined');}
+    try{await dl.save({filename:name,data:lastVideo.blob});setStatus(recStatus,T('saved',name));}
+    catch(e){setStatus(recStatus,e&&e.code==='declined'?T('declined'):T('saveFail',e&&e.code||e),e&&e.code!=='declined');}
     return;
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(lastVideo.blob);a.download=name;document.body.append(a);a.click();a.remove();
@@ -535,7 +648,7 @@ async function analyzeBlob(blob){
   show('video');
   try{
     anaVideo.hidden=false;anaVideo.src=URL.createObjectURL(blob);
-    await new Promise((res,rej)=>{anaVideo.onloadeddata=res;anaVideo.onerror=()=>rej(new Error('Không đọc được tệp video này.'));});
+    await new Promise((res,rej)=>{anaVideo.onloadeddata=res;anaVideo.onerror=()=>rej(new Error(T('badVideo')));});
     const vw=anaVideo.videoWidth,vh=anaVideo.videoHeight,side=Math.min(vw,vh);
     const grab=()=>actx.drawImage(anaVideo,(vw-side)/2,(vh-side)/2,side,side,0,0,AW,AW);
     // sample a few early frames to recognise videos made by this page
@@ -546,11 +659,11 @@ async function analyzeBlob(blob){
     const full=document.createElement('canvas');full.width=Math.min(640,vw);full.height=Math.round(full.width*vh/vw);
     const fctx2=full.getContext('2d');
     if(!app){
-      setStatus(anaStatus,'Đang tải mô hình nhận diện tư thế…');
+      setStatus(anaStatus,T('anaModel'));
       try{if(!anaLm)anaLm=await newLandmarker();}
-      catch{throw new Error('Không tải được mô hình nhận diện người. Kiểm tra kết nối Internet rồi thử lại.');}
+      catch{throw new Error(T('anaModelFail'));}
     }
-    setStatus(anaStatus,app?'Video do Trạm Semaphore tạo: đang đọc từng khung hình…':'Đang nhận diện tư thế từng khung hình…');
+    setStatus(anaStatus,app?T('anaApp'):T('anaPose'));
     const track=[];let lastT=-1,tsBase=performance.now();
     anaVideo.currentTime=0;anaVideo.playbackRate=app?2:1;
     const dur=()=>isFinite(anaVideo.duration)?anaVideo.duration:0;
@@ -575,19 +688,22 @@ async function analyzeBlob(blob){
       anaVideo.play().catch(rej);
     });
     const result=decodeTrack(track);
-    anaBar.style.width='100%';anaOut.textContent=result||'(không đọc được ký hiệu nào)';
-    setStatus(anaStatus,`Đã phân tích ${track.length} khung hình.`);
+    anaBar.style.width='100%';anaOut.textContent=result||T('noSigns');
+    setStatus(anaStatus,T('anaDone',track.length));
     copyAna.disabled=!result;window.__lastDecode=result;
   }catch(e){setStatus(anaStatus,e.message||String(e),true);anaOut.textContent='–';}
   anaBusy=false;
 }
 vidFile.onchange=()=>{const f=vidFile.files[0];if(f)analyzeBlob(f);};
-copyAna.onclick=async()=>{const t=anaOut.textContent;try{await navigator.clipboard.writeText(t);setStatus(anaStatus,'Đã sao chép.');}
-  catch{const r=document.createRange();r.selectNodeContents(anaOut);const s=getSelection();s.removeAllRanges();s.addRange(r);setStatus(anaStatus,'Đã chọn sẵn chữ, nhấn Ctrl+C để sao chép.');}};
+copyAna.onclick=async()=>{const t=anaOut.textContent;try{await navigator.clipboard.writeText(t);setStatus(anaStatus,T('copied'));}
+  catch{const r=document.createRange();r.selectNodeContents(anaOut);const s=getSelection();s.removeAllRanges();s.addRange(r);setStatus(anaStatus,T('selected'));}};
 
+// ---------- About photo (falls back to initials until author.jpg exists) ----------
+{const im=document.getElementById('authorPhoto'),ph=document.getElementById('authorPh');
+ const fail=()=>{im.hidden=true;ph.hidden=false;};im.onerror=fail;if(im.complete&&!im.naturalWidth)fail();}
 // ---------- Init ----------
 function redrawAll(){drawChart();drawCurrent();}
-spd.oninput();vspd.oninput();buildStrip(clean(msgIn.value),-1);renderOut();redrawAll();
+applyLang();buildStrip(clean(msgIn.value),-1);renderOut();redrawAll();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
 new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 window.__sem={recordVideo,analyzeBlob};
