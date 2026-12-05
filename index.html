@@ -107,6 +107,11 @@ input[type=file]{font:500 14px var(--f-body);max-width:100%}
 .social a{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none;font-weight:600;font-size:14px;background:var(--bg)}
 .social a:hover{border-color:var(--navy)}
 .social svg{width:22px;height:22px;flex:none}
+.about-toggle{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;color:var(--fg);cursor:pointer;font:700 26px var(--f-display);text-transform:uppercase;letter-spacing:.02em;text-align:left}
+.about-toggle svg{width:26px;height:26px;margin-left:auto;padding:4px;border:1px solid var(--line);border-radius:50%;box-sizing:content-box;transition:transform .2s}
+.about-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.about-toggle[aria-expanded="true"]{margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){.about-toggle svg{transition:none}}
 .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .chart figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;background:var(--bg);cursor:pointer}
 .chart figure.hit{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
@@ -279,8 +284,8 @@ h2{font:700 26px var(--f-display);text-transform:uppercase;margin:0 0 12px;lette
   </section>
 
   <section class="panel" id="about">
-    <h2 data-i="aboutTitle">Giới thiệu</h2>
-    <div class="about">
+    <button class="about-toggle" id="aboutToggle" aria-expanded="false" aria-controls="aboutBody"><span data-i="aboutTitle">Giới thiệu</span> …<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="about" id="aboutBody" hidden>
       <div>
         <img id="authorPhoto" src="author.jpg" alt="Ảnh tác giả" tabindex="0" role="button">
         <div class="photo" id="authorPh" hidden aria-label="Ảnh tác giả">CS</div>
@@ -960,6 +965,9 @@ copyAna.onclick=async()=>{const t=anaOut.textContent;try{await navigator.clipboa
 // ---------- About photo (falls back to initials until author.jpg exists) ----------
 {const im=document.getElementById('authorPhoto'),ph=document.getElementById('authorPh');
  const fail=()=>{im.hidden=true;ph.hidden=false;};im.onerror=fail;if(im.complete&&!im.naturalWidth)fail();}
+// ---------- About collapse ----------
+{const t=document.getElementById('aboutToggle'),b=document.getElementById('aboutBody');
+ t.onclick=()=>{const open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',open);b.hidden=!open;};}
 // ---------- Photo lightbox ----------
 {const im=document.getElementById('authorPhoto'),lb=document.getElementById('lightbox'),li=document.getElementById('lbImg');
  const open=()=>{li.src=im.src;li.alt=im.alt;lb.hidden=false;document.getElementById('lbClose').focus();};
